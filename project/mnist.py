@@ -111,7 +111,7 @@ if __name__ == '__main__':
                               'shuffle': False,
                               'save_path': cache_path})
 
-    # trainer.train(train_dataset, eval_dataset)
-    trainer.load_model('./tmp/mnist_bst.pkl')
+    trainer.train(train_dataset, eval_dataset)
+    # trainer.load_model('./tmp/mnist_bst.pkl')
     # trainer.train(train_dataset, eval_dataset)
     evaluate(trainer.m, eval_dataset)
