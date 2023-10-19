@@ -140,6 +140,7 @@ class Tensor(object):
             s2 = [1] * (len(s1) - len(s2)) + s2
             if s1 == s2:
                 t = BroadcastOp(other, self.shape).calc()
+                # why return t, other, not self, t
                 return t, other
         else:
             s1 = [1] * (len(s2) - len(s1)) + s1
