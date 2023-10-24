@@ -637,6 +637,11 @@ class AbsOp(Op):
 
 
 def reduce_shape(shape: tuple, axes: [None, int, Iterable]):
+    """
+    :param shape: (3, 4, 5, 6) for example
+    :param axes: (0, 2, 3) for example
+    :return: axes = (0, 2, 3), _shape = (1, 4, 1, 1) for example
+    """
     if axes is None:
         return None, (1,) * len(shape)
 
@@ -665,6 +670,7 @@ class SumOp(Op):
         self.axes, self._shape = reduce_shape(t.shape, axes)
 
         self.grad_fn = [
+            # there will be broadcast
             lambda grad, out, args: grad.reshape(self._shape) * np.ones_like(args[0].data)
         ]
         self.calc()
@@ -680,10 +686,22 @@ class SumOp(Op):
 
 class MaxOp(Op):
 
-    def __init__(self, t: Tensor, axes: int):
+    def __init__(self, t: Tensor, axes: [int, Iterable]):
         super(MaxOp, self).__init__([t])
+        """
+        args[0].data == out.data
+        
+            seems to be not appropriate
+            changes to be
+            
+        self.axes, self._shape = reduce_shape(t.shape, axes)
         self.grad_fn = [
-            lambda grad, out, args: grad * (args[0].data == out.data)
+            lambda grad, out, args: grad.reshape(self._shape) * (args[0].data == out.data.reshape(self._shape))
+        ]
+        """
+        self.axes, self._shape = reduce_shape(t.shape, axes)
+        self.grad_fn = [
+            lambda grad, out, args: grad.reshape(self._shape) * (args[0].data == out.data.reshape(self._shape))
         ]
         self.axes = axes
         self.calc()
