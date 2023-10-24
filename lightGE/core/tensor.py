@@ -469,6 +469,17 @@ class NegOp(Op):
 
 
 class MatMulOp(Op):
+    """
+    the back-propagation of gradient in matrix dot multiplication
+    grad(C): the gradient of matrix C
+    @: the matrix multiplication
+    .T: the transpose of a matrix
+
+    The shapes of matrix A, B, C is (m, n), (n, p), (m, p) respectively
+    then
+        grad(A) = grad(C) @ B.T
+        grad(B) = A.T @ grad(C)
+    """
 
     def __init__(self, t1: Tensor, t2: Tensor):
         super(MatMulOp, self).__init__([t1, t2])
