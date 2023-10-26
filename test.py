@@ -14,16 +14,22 @@ import logging
 
 logging.basicConfig(level=logging.INFO)
 
+# 定义线性层
 m = Linear(2, 1)
 
+# 随机100*2大小的数据服从标准正态分布
 data = np.random.randn(100, 2)
 
+# 生成数据对应的标签
 labels = data[:, 0:1] + 10 * data[:, 1:2]
 
+# 生成数据集
 dataset = Dataset(data, labels)
 
+# 分割训练集 和 测试集
 train_dataset, test_dataset = dataset.split(0.8)
 
+# 优化器
 opt = SGD(parameters=m.parameters(), lr=0.01)
 
 sch = MultiStepLR(opt, [10, 20, 30, 40, 50, 60, 70, 80, 90])
@@ -35,6 +41,7 @@ trainer = Trainer(m, opt, mseLoss, {
     "save_path": "./tmp/model.pkl"
 }, sch)
 
+# 计算损失
 loss = trainer.train(train_dataset, test_dataset)
 
 print(loss)
