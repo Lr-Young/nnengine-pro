@@ -1,4 +1,5 @@
 import numpy as np
+from deprecated import deprecated
 
 
 class Dataset(object):
@@ -23,11 +24,18 @@ class Dataset(object):
         test_dataset = Dataset(self.x[split_idx:], self.y[split_idx:])
         return train_dataset, test_dataset
 
-    def padding(self, pad_size):
+    @deprecated(version='1.0.0', reason="You should use function: padding")
+    def padding_old(self, pad_size):
         padding_x = np.zeros((pad_size, *self.x.shape[1:]))
         padding_y = np.zeros((pad_size, *self.y.shape[1:]))
         self.x = np.concatenate((self.x, padding_x), axis=0)
         self.y = np.concatenate((self.y, padding_y), axis=0)
+
+    def padding(self, pad_size, dim=0):
+        pad_width_x = tuple((0, pad_size) if idx == dim else (0, 0) for idx in range(self.x.ndim))
+        pad_width_y = tuple((0, pad_size) if idx == dim else (0, 0) for idx in range(self.y.ndim))
+        self.x = np.pad(self.x, pad_width_x, 'constant')
+        self.y = np.pad(self.y, pad_width_y, 'constant')
 
 
 class DataLoader(object):
