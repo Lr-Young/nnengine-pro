@@ -196,6 +196,10 @@ class Tensor(object):
         op: Op = ReshapeOp(self, shape)
         return op.calc()
 
+    def contact(self, other, axes):
+        op: Op = ContactOp(self, other, axes)
+        return op.calc()
+
     def __repr__(self):
         return str(self.data.__repr__())
 
@@ -671,6 +675,21 @@ def reduce_shape(shape: tuple, axes: [None, int, Iterable]):
     return axes, _shape
 
 
+def contact_shape(shapes: List[tuple], axes: [None, int]):
+    if axes is None:
+        return None, shapes[0]
+
+    _shapes = [list(x) for x in shapes]
+
+    contactSum = 0
+    for _shape in _shapes:
+        contactSum += _shape[axes]
+
+    _shapes[0][axes] = contactSum
+
+    return axes, tuple(_shapes[0])
+
+
 class SumOp(Op):
 
     def __init__(self, t: Tensor, axes: [int, Iterable]):
@@ -939,6 +958,30 @@ class ReshapeOp(Op):
             self.output: Tensor = Tensor(self.input[0].data.reshape(self.shape), creation_op=self,
                                          autograd=any(t.autograd for t in self.input))
             TcGraph.AddOp('reshape', [self.input[0]], [self.output])
+        return self.output
+
+
+class ContactOp(Op):
+    def __init__(self, t_list: List[Tensor], axis: [None, int]):
+        super(ContactOp, self).__init__(t_list)
+        shapes = [x.shape for x in t_list]
+        self.axis, self._shape = contact_shape(shapes, axis)
+
+        self.grad_fn = []
+        self.grad_fn = [
+            lambda grad, out, args: np.split(grad, len(t_list), axis=axis)[i] for i in range(len(t_list))
+        ]
+        self.calc()
+        self.add_dependency()
+
+    def calc(self):
+        if self.output is None:
+            contact = self.input[0].data
+            for index, t in enumerate(self.input):
+                if index != len(self.input) - 1:
+                    contact = np.concatenate((contact, self.input[index + 1].data), axis=self.axis)
+            self.output: Tensor = Tensor(contact, creation_op=self, autograd=any(t.autograd for t in self.input))
+            TcGraph.AddOp('contact', self.input, [self.output])
         return self.output
 
 
@@ -1224,6 +1267,9 @@ def var(t: Tensor, axes: [int, Iterable]) -> Tensor:
 def sqrt(t: Tensor) -> Tensor:
     return t.sqrt()
 
+
+def contact(t_list: List[Tensor], axis: [None, int]) -> Tensor:
+    return ContactOp(t_list, axis).calc()
 
 def conv2d(t: Tensor, kernel: Tensor, stride: int, padding: int) -> Tensor:
     return Conv2dOp(t, kernel, stride, padding).calc()
