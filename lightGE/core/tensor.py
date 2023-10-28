@@ -140,13 +140,22 @@ class Tensor(object):
             s2 = [1] * (len(s1) - len(s2)) + s2
             if s1 == s2:
                 t = BroadcastOp(other, self.shape).calc()
-                # why return t, other, not self, t
+                """
+                @bug_fix_lry
+                should return self, t
                 return t, other
+                """
+                return self, t
         else:
             s1 = [1] * (len(s2) - len(s1)) + s1
             if s1 == s2:
                 t = BroadcastOp(self, other.shape).calc()
+                """
+                @bug_fix_lry
+                should return self, t
                 return self, t
+                """
+                return t, other
 
         s = []
         for i in range(len(s1)):
@@ -689,6 +698,7 @@ class MaxOp(Op):
     def __init__(self, t: Tensor, axes: [int, Iterable]):
         super(MaxOp, self).__init__([t])
         """
+        @bug_fix_lry
         args[0].data == out.data
         
             seems to be not appropriate
@@ -742,6 +752,10 @@ class MeanOp(Op):
 
 
 class VarOp(Op):
+    """
+    y_i = 1/n * [(x_i1 - x_i_mean)^2 + (x_i2 - x_i_mean)^2 + ... + (x_in - x_i_mean)^2]
+    dy_i / dx_ij = 2 * 1/n * (x_ij - x_i_mean)
+    """
 
     def __init__(self, t: Tensor, axes: [int, Iterable]):
         super(VarOp, self).__init__([t])
@@ -836,6 +850,10 @@ class BroadcastOp(Op):
 
 
 class SqueezeOp(Op):
+    """
+    squeeze will delete the dimension of value 1
+    axis must be the dimension of value 1
+    """
     def __init__(self, t: Tensor, axis: int):
         super(SqueezeOp, self).__init__([t])
         self.axis = axis
@@ -854,6 +872,9 @@ class SqueezeOp(Op):
 
 
 class UnsqueezeOp(Op):
+    """
+    insert a dimension of value 1 at the position of axis
+    """
     def __init__(self, t: Tensor, axis: int):
         super(UnsqueezeOp, self).__init__([t])
         self.axis = axis
@@ -941,12 +962,13 @@ class Conv2dOp(Op):
         return self.output
 
     def calc_grad_kernel(self, grad_output: np.ndarray):
-        B, _, _, _ = grad_output.shape
+        B, _, _, _ = grad_output.shape  # grad: (B, O, out_w, out_h)
         # kernel 的 grad
-        YC_grad = self._y_to_YC(grad_output)
-        XC_T = self.img_cols.transpose()
-        weight_grad = np.dot(XC_T, YC_grad)
-        return weight_grad.transpose().reshape(self.input[1].data.shape)
+        YC_grad = self._y_to_YC(grad_output)  # YC_grad:(B * out_w * out_h, O)
+        XC_T = self.img_cols.transpose()  # img_cols: (B * out_w * out_h, C * K * K)
+        # X_CT: (C * K * K, B * out_w * out_h)
+        weight_grad = np.dot(XC_T, YC_grad)  # weight_grad: (C(I) * K * K, O)
+        return weight_grad.transpose().reshape(self.input[1].data.shape)  # out: (O, C(I), K, K)
 
     def calc_grad_input(self, grad_output: np.ndarray):
         # input 的 grad
@@ -957,16 +979,28 @@ class Conv2dOp(Op):
         return self._conv2d(grad_output_padding, kernel_, stride=1)[1]
 
     def _conv2d(self, img: np.ndarray, kernel: np.ndarray, stride=1, padding=0):
+        """
+        out_H = (H - K) // stride + 1
+        out_W = (W - K) // stride + 1
+        :param img: (B, C, H, W)
+        :param kernel: (O, I, K, K)
+        :param stride:
+        :param padding:
+        :return: img_cols: (B * out_H * out_W, O)  result: (B, O, out_H, out_W)
+        """
         B, _, H, W = img.shape
         O, I, K, K = kernel.shape
         img_cols = self._img2col(img, kernel_size=K, stride=stride)
-        kernel_ = kernel.reshape(O, -1).T
-        y = np.dot(img_cols, kernel_)  # 矩阵相乘
+        # 将 (B, C, H, W) 维的img扩展为(B * out_h * out_h, C * K * K) 维的行向量组
+        kernel_ = kernel.reshape(O, -1).T  # 将(O, I, K, K)维的kernel展平为 (C * K * K, O)维的列向量组
+        y = np.dot(img_cols, kernel_)  # 矩阵相乘 y的维度为 (B * out_h * out_h, O)
         output_H, output_W = (H - K) // stride + 1, (W - K) // stride + 1
         result = self._YC_to_y(y, B, O, output_H, output_W)  # reshape变换输出的形式
         return img_cols, result
 
     # YC变换成Y，前向过程需要
+    # YC的维度为 (B * out_h * out_h) * O
+    # y的维度为
     def _YC_to_y(self, YC, batch_size, channel, output_H, output_W):
         result = YC.reshape((batch_size, YC.shape[0] // batch_size, -1)).reshape(
             (batch_size, output_H, output_W, channel))
@@ -996,6 +1030,14 @@ class Conv2dOp(Op):
         return col
 
     def _stride_and_padding(self, grad_output, stride, padding):
+        """
+        对于stride=1，直接在梯度矩阵周围(stride - 1)层填充0
+        对于stride>1，先在梯度矩阵中间每行和每列之间分别插入(stride - 1)层的0，然后再在梯度矩阵周围(stride - 1)层填充0
+        :param grad_output: shape = (B, O, out_h, out_w)
+        :param stride:
+        :param padding:
+        :return:
+        """
         if stride > 1:
             N, O, output_H, output_W = grad_output.shape
             inserted_H, inserted_W = output_H + (output_H - 1) * (stride - 1), output_W + (output_W - 1) * (stride - 1)
