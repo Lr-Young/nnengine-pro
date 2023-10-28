@@ -2,4 +2,6 @@
 ./.vs
 ./.vscode
 /venv/
+./lightGE/*/__pycache
+./test/
 lry_test.py
