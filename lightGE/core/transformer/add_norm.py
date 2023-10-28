@@ -1,0 +1,20 @@
+from typing import Tuple
+from lightGE.core.tensor import Tensor
+from lightGE.core.nn import Model
+import numpy as np
+
+
+class Add_Norm(Model):
+    def __init__(self, batch, sentence_len, n_inputs):
+        super(Add_Norm, self).__init__()
+        self.n_inputs = n_inputs
+        self.batch = batch
+        self.sentence_len = sentence_len
+        self.n_inputs = n_inputs
+        self.gamma = Tensor(np.array(np.random.randn(self.batch, self.sentence_len, self.n_inputs)), autograd=True)
+        self.beta = Tensor(np.array(np.random.randn(self.batch, self.sentence_len, self.n_inputs)), autograd=True)
+        self.eps = 1e-12
+
+    def forward(self, inputs: Tuple[Tensor]):
+        input = inputs[0] + inputs[1]
+        return self.gamma * (input - input.mean(-1)) / ((input.var(-1)).sqrt()) + self.beta

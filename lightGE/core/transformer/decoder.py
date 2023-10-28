@@ -1,0 +1,43 @@
+from typing import Tuple
+from lightGE.core.tensor import Tensor
+from lightGE.core.nn import Model
+from lightGE.core.transformer.attention import Multi_Attention
+from lightGE.core.transformer.add_norm import Add_Norm
+from lightGE.core.transformer.feed_forward import FeedForward
+
+
+class DecoderBlock(Model):
+    def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_attention, hidden_feedforward):
+        super(DecoderBlock, self).__init__()
+        self.mask_multi_attention = Multi_Attention(n_heads, hidden_attention, n_inputs, True)
+        self.add_norm1 = Add_Norm(batch, sentence_len, n_inputs)
+        self.multi_attention = Multi_Attention(n_heads, hidden_attention, n_inputs, False)
+        self.add_norm2 = Add_Norm(batch, sentence_len, n_inputs)
+        self.feed_forward = FeedForward(n_inputs, hidden_feedforward)
+        self.add_norm3 = Add_Norm(batch, sentence_len, n_inputs)
+
+    def forward(self, inputs: Tuple[Tensor]) -> Tensor:
+        mask_multi_out1 = self.mask_multi_attention((inputs[0],))
+        add_out1 = self.add_norm1((inputs[0], mask_multi_out1))
+        multi_out2 = self.multi_attention((add_out1, inputs[1]))
+        add_out2 = self.add_norm2((add_out1, multi_out2))
+        feed_out = self.feed_forward(add_out2)
+        return self.add_norm3((add_out2, feed_out))
+
+
+class Decoder(Model):
+    def __init__(self, block, batch, sentence_len, n_inputs, n_heads, hidden_attention, hidden_feedforward):
+        super(Decoder, self).__init__()
+        self.blocks = [DecoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_attention, hidden_feedforward) for _
+                       in range(block)]
+
+    def forward(self, input: Tensor) -> Tensor:
+        """
+        :param inputs: input is Encoder out mat C
+        :return: [batch, sentence_len, n_inputs]
+        """
+        x = input
+        for block in self.blocks:
+            x = block((x, input))
+        return x
+

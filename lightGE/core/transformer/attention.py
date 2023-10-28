@@ -1,5 +1,5 @@
 import math
-
+from typing import Tuple
 from lightGE.core.nn import Model
 from lightGE.core.nn import Linear
 from lightGE.core.tensor import Tensor, contact
@@ -19,11 +19,16 @@ class Self_Attention(Model):
         self.Wk = Tensor(Wk, autograd=True)
         self.Wv = Tensor(Wv, autograd=True)
 
-    def forward(self, input: Tensor):
-        Q: Tensor = input.mm(self.Wq)
-        K: Tensor = input.mm(self.Wk)
-        V: Tensor = input.mm(self.Wv)
-        attention: Tensor = Q.mm(K.transpose()) / Tensor(np.array([math.sqrt(self.n_outputs)]))
+    def forward(self, inputs: Tuple[Tensor]):
+        Q: Tensor = inputs[0].mm(self.Wq)
+        if len(inputs) == 1:
+            K: Tensor = inputs[0].mm(self.Wk)
+            V: Tensor = inputs[0].mm(self.Wv)
+        else:
+            K: Tensor = inputs[1].mm(self.Wk)
+            V: Tensor = inputs[1].mm(self.Wv)
+
+        attention: Tensor = Q.mm(K.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
         if self.mask:
             attention = attention + maskMat(attention.shape)
         soft_attention: Tensor = attention.softmax()
@@ -31,20 +36,20 @@ class Self_Attention(Model):
 
 
 class Multi_Attention(Model):
-    def __init__(self, n_heads, n_self_outputs, n_inputs, mask=False):
+    def __init__(self, n_heads, hidden_attention, n_inputs, mask=False):
         super(Multi_Attention, self).__init__()
         self.n_heads = n_heads
-        self.n_self_outputs = n_self_outputs
+        self.hidden_attention = hidden_attention
         self.n_inputs = n_inputs
         self.n_outputs = n_inputs
         self.self_attention = []
         self.mask = mask
         for i in range(n_heads):
-            self.self_attention.append(Self_Attention(self.n_inputs, self.n_self_outputs, self.mask))
-        self.linear = Linear(self.n_heads * self.n_self_outputs, self.n_outputs)
+            self.self_attention.append(Self_Attention(self.n_inputs, self.hidden_attention, self.mask))
+        self.linear = Linear(self.n_heads * self.hidden_attention, self.n_outputs)
 
-    def forward(self, input: Tensor):
-        con = contact([self.self_attention[i](input) for i in range(self.n_heads)], axis=-1)
+    def forward(self, inputs: Tuple[Tensor]):
+        con = contact([self.self_attention[i](inputs) for i in range(self.n_heads)], axis=-1)
         return self.linear(con)
 
 
@@ -53,7 +58,9 @@ def maskMat(shape) -> Tensor:
                   autograd=False)
 
 
-s = Multi_Attention(3, 5, 4, mask=True)
-X = Tensor(np.array(np.random.randn(5, 4)))
-y = s(X)
-print(y.shape)
+# s = Self_Attention(4, 5)
+#
+# ## s = Multi_Attention(3, 5, 4, mask=True)
+# X = Tensor(np.array(np.random.randn(5, 4)))
+# y = s((X,))
+# print(y.shape)
