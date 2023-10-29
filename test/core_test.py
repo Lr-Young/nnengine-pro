@@ -237,6 +237,17 @@ class TestTensor:
         t2.backward()
         assert (t1.grad == np.ones_like(t1.data)).all()
 
+    def test_bmm(self):
+        t1 = Tensor([[[1, 2], [3, 4], [5, 6]], [[7, 8], [9, 10], [11, 12]]], autograd=True)
+        t2 = Tensor([[[12, 11, 10], [9, 8, 7]], [[6, 5, 4], [3, 2, 1]]], autograd=True)
+        rs = t1.bmm(t2)
+        print(rs)
+        assert (rs.data == np.array(
+            [[[30, 27, 24], [72, 65, 58], [114, 103, 92]], [[66, 51, 36], [84, 65, 46], [102, 79, 56]]])).all()
+        rs.backward()
+        assert (t1.grad == np.array([[[33, 24], [33, 24], [33, 24]], [[15, 6], [15, 6], [15, 6]]])).all()
+        assert (t2.grad == np.array([[[9, 9, 9], [12, 12, 12]], [[27, 27, 27], [30, 30, 30]]])).all()
+
 
 class TestNN:
     def test_linear(self):

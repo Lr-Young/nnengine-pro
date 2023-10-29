@@ -74,6 +74,10 @@ class Tensor(object):
         op: Op = MatMulOp(self, x)
         return op.calc()
 
+    def bmm(self, x):
+        op: Op = BatchMatMul(self, x)
+        return op.calc()
+
     def exp(self):
         op: Op = ExpOp(self)
         return op.calc()
@@ -511,6 +515,48 @@ class MatMulOp(Op):
         return self.output
 
 
+class BatchMatMul(Op):
+    """
+    batch * batch
+    [B, L1, m] * [B, m, L2]
+    first split to [L1, m] and [m, L2]
+    then list ([L1, m].mm([m, L2]) -> [L1, L2]), len(list) = B
+    last concatenate list -> [B, L1, L2]
+    """
+
+    def __init__(self, t1: Tensor, t2: Tensor):
+        super(BatchMatMul, self).__init__([t1, t2])
+        assert len(self.input[0].shape) == len(self.input[1].shape)
+        for i in range(len(self.input[0].shape) - 2):
+            assert self.input[0].shape[i] == self.input[1].shape[i]
+        assert self.input[0].shape[-1] == self.input[1].shape[-2]
+        self.B = self.input[0].shape[0]
+        self.L1 = self.input[0].shape[1]
+        self.m = self.input[0].shape[2]
+        self.L2 = self.input[1].shape[2]
+        self.grad_fn = [
+            lambda grad, out, args: np.concatenate(
+                [(_grad.reshape(self.L1, self.L2) @ _arg1.reshape(self.m, self.L2).transpose())
+                 .reshape(1, self.L1, self.m) for (_arg1, _grad)
+                 in zip(np.split(args[1].data, len(args[1].data), axis=0), np.split(grad, len(grad), axis=0))], axis=0),
+            lambda grad, out, args: np.concatenate(
+                [(_arg0.reshape(self.L1, self.m).transpose() @ _grad.reshape(self.L1, self.L2))
+                 .reshape(1, self.m, self.L2) for (_arg0, _grad)
+                 in zip(np.split(args[0].data, len(args[0].data), axis=0), np.split(grad, len(grad), axis=0))], axis=0),
+        ]
+        self.calc()
+        self.add_dependency()
+
+    def calc(self) -> Tensor:
+        if self.output is None:
+            mats1 = np.split(self.input[0].data, len(self.input[0].data), axis=0)
+            mats2 = np.split(self.input[1].data, len(self.input[1].data), axis=0)
+            rs = [(m1.reshape(self.L1, -1).dot(m2.reshape(-1, self.L2)).reshape(1, self.L1, self.L2)) for (m1, m2) in zip(mats1, mats2)]
+            self.output: Tensor = Tensor(np.concatenate(rs, axis=0), creation_op=self,
+                                         autograd=any(t.autograd for t in self.input))
+        return self.output
+
+
 class ExpOp(Op):
     def __init__(self, t: Tensor):
         super(ExpOp, self).__init__([t])
@@ -873,6 +919,7 @@ class SqueezeOp(Op):
     squeeze will delete the dimension of value 1
     axis must be the dimension of value 1
     """
+
     def __init__(self, t: Tensor, axis: int):
         super(SqueezeOp, self).__init__([t])
         self.axis = axis
@@ -894,6 +941,7 @@ class UnsqueezeOp(Op):
     """
     insert a dimension of value 1 at the position of axis
     """
+
     def __init__(self, t: Tensor, axis: int):
         super(UnsqueezeOp, self).__init__([t])
         self.axis = axis
@@ -1270,6 +1318,7 @@ def sqrt(t: Tensor) -> Tensor:
 
 def contact(t_list: List[Tensor], axis: [None, int]) -> Tensor:
     return ContactOp(t_list, axis).calc()
+
 
 def conv2d(t: Tensor, kernel: Tensor, stride: int, padding: int) -> Tensor:
     return Conv2dOp(t, kernel, stride, padding).calc()

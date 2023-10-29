@@ -28,11 +28,11 @@ class Self_Attention(Model):
             K: Tensor = inputs[1].mm(self.Wk)
             V: Tensor = inputs[1].mm(self.Wv)
 
-        attention: Tensor = Q.mm(K.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
+        attention: Tensor = Q.bmm(K.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
         if self.mask:
             attention = attention + maskMat(attention.shape)
         soft_attention: Tensor = attention.softmax()
-        return soft_attention.mm(V)
+        return soft_attention.bmm(V)
 
 
 class Multi_Attention(Model):
