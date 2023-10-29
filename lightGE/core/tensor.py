@@ -122,12 +122,12 @@ class Tensor(object):
         op: Op = MaxOp(self, axes)
         return op.calc()
 
-    def mean(self, axes):
-        op: Op = MeanOp(self, axes)
+    def mean(self, axes, keepdims=False):
+        op: Op = MeanOp(self, axes, keepdims)
         return op.calc()
 
-    def var(self, axes):
-        op: Op = VarOp(self, axes)
+    def var(self, axes, keepdims=False):
+        op: Op = VarOp(self, axes, keepdims)
         return op.calc()
 
     def sqrt(self):
@@ -792,9 +792,10 @@ class MaxOp(Op):
 
 class MeanOp(Op):
 
-    def __init__(self, t: Tensor, axes: [int, Iterable]):
+    def __init__(self, t: Tensor, axes: [int, Iterable], keepdims):
         super(MeanOp, self).__init__([t])
 
+        self.keepdims = keepdims
         self.axes, self._shape = reduce_shape(t.shape, axes)
 
         self.N = 1
@@ -807,12 +808,12 @@ class MeanOp(Op):
         self.calc()
         self.add_dependency()
 
-    # TODO: TcGraph: argument config is needed.
     def calc(self):
         if self.output is None:
-            self.output: Tensor = Tensor(self.input[0].data.sum(axis=self.axes) / self.N,
+            self.output: Tensor = Tensor(self.input[0].data.sum(axis=self.axes, keepdims=self.keepdims) / self.N,
                                          creation_op=self,
                                          autograd=any(t.autograd for t in self.input))
+            TcGraph.AddOp('mean', [self.input[0]], [self.output])
         return self.output
 
 
@@ -822,9 +823,10 @@ class VarOp(Op):
     dy_i / dx_ij = 2 * 1/n * (x_ij - x_i_mean)
     """
 
-    def __init__(self, t: Tensor, axes: [int, Iterable]):
+    def __init__(self, t: Tensor, axes: [int, Iterable], keepdims: bool):
         super(VarOp, self).__init__([t])
 
+        self.keepdims = keepdims
         self.axes, self._shape = reduce_shape(t.shape, axes)
 
         self.N = 1
@@ -844,7 +846,7 @@ class VarOp(Op):
             mean_val = data.sum(axis=self.axes, keepdims=True) / self.N
             data = data - mean_val
             data = data * data
-            self.output: Tensor = Tensor(data.sum(axis=self.axes) / self.N, creation_op=self,
+            self.output: Tensor = Tensor(data.sum(axis=self.axes, keepdims=self.keepdims) / self.N, creation_op=self,
                                          autograd=any(t.autograd for t in self.input))
 
         return self.output

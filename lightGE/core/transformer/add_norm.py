@@ -17,4 +17,5 @@ class Add_Norm(Model):
 
     def forward(self, inputs: Tuple[Tensor]):
         input = inputs[0] + inputs[1]
-        return self.gamma * (input - input.mean(-1)) / ((input.var(-1)).sqrt()) + self.beta
+        return self.gamma * (input - input.mean(-1, keepdims=True)) / (
+            (input.var(-1, keepdims=True)).sqrt()) + self.beta
