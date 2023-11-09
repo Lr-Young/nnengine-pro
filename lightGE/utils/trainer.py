@@ -17,7 +17,8 @@ class Trainer(object):
         self.opt = optimizer
         self.sche = schedule
         self.lf = loss_fun
-
+        self.arr_train_loss = []
+        self.arr_eval_loss = []
         self.epochs = config['epochs']
         self.batch_size = config['batch_size']
         self.shuffle = config['shuffle']
@@ -31,7 +32,8 @@ class Trainer(object):
         for epoch_idx in range(self.epochs):
             train_loss = self._train_epoch(train_dataloader)
             eval_loss = self._eval_epoch(eval_dataloader)
-
+            self.arr_train_loss.append(train_loss)
+            self.arr_eval_loss.append(eval_loss)
             if self.sche is not None:
                 self.sche.step(eval_loss)
 
