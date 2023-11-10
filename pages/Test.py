@@ -4,7 +4,7 @@ import time
 import pandas as pd
 import streamlit as st
 from lightGE.data import Dataset
-from lightGE.utils import mseLoss, maeLoss, crossEntropyLoss
+from lightGE.utils import mseLoss, maeLoss, crossEntropyLoss, OptimizerFactory
 from lightGE.core.nn import Linear
 from lightGE.utils.scheduler import MultiStepLR, StepLR, Exponential, Cosine
 from streamlit_echarts import st_echarts, JsCode
@@ -47,7 +47,7 @@ end = False
 if 'download' not in st.session_state:
     st.session_state.download = False
 
-def config(Number: int):
+def config(Number: int,optimizer):
     # 定义线性层
     m = Linear(2, 1)
 
@@ -64,8 +64,8 @@ def config(Number: int):
     train_dataset, test_dataset = dataset.split(0.8)
 
     # 优化器
-    opt = SGD(parameters=m.parameters(), lr=0.01)
-
+    opt = OptimizerFactory(parameters=m.parameters(), lr=0.01).generate(optimizer)
+    print(opt)
     sch = MultiStepLR(opt, [10, 20, 30, 40, 50, 60, 70, 80, 90])
 
     trainer = Trainer(m, opt, mseLoss, {
@@ -80,16 +80,15 @@ def config(Number: int):
 
 
 with st.sidebar:
-    st.caption('Test')
-    number = st.number_input("选择epochs大小", value=10, placeholder="Type a number...")
-    st.write('The current number is ', number)
+    number = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
+    optimizer = st.selectbox('**选择优化器:**', ('SGD','Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
     save_model = st.checkbox('*Save the model*')
-    checked = st.button('config completed. start train')
+    checked = st.button(':sparkles: :rainbow[Start Train]')
     if checked:
         # parser.add_argument("number", type=int)
         # args = parser.parse_args()
         start = True
-        trainer, loss = config(number)
+        trainer, loss = config(number,optimizer)
         end = True
     # arr_loss = np.concatenate((trainer.arr_eval_loss,trainer.arr_eval_loss),axis=1)
     # loss_line.add_rows({'train_loss': [trainer.arr_eval_loss]], 'val_loss': [trainer.arr_eval_loss]]})

@@ -143,3 +143,23 @@ class SGDMomentum(Optimizer):
 
             if zero:
                 p.grad *= 0
+
+
+class OptimizerFactory:
+    def __init__(self, parameters, lr):
+        self.parameters = parameters
+        self.lr = lr
+
+    def generate(self, name):
+        if name == 'SGD':
+            return SGD(self.parameters, self.lr)
+        elif name == 'Adam':
+            return Adam(self.parameters, self.lr)
+        elif name == 'AdaGrad':
+            return AdaGrad(self.parameters, self.lr)
+        elif name == 'RMSprop':
+            return AdaGrad(self.parameters, self.lr)
+        elif name == 'SGDMomentum':
+            return SGDMomentum(self.parameters, self.lr)
+        else:  # default
+            return SGD(self.parameters, self.lr)
