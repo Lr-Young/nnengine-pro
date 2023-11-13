@@ -7,6 +7,14 @@ from lightGE.core.transformer.feed_forward import FeedForward
 
 class EncoderBlock(Model):
     def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_attention, hidden_feedforward):
+        """
+        :param batch:                   batch个数
+        :param sentence_len:            句子的长度（一个句子的单词数）
+        :param n_inputs:                单词嵌入式向量 Embedding的长度
+        :param n_heads:                 Multi Attention中header的个数
+        :param hidden_attention:        self-attention输出的向量的长度
+        :param hidden_feedforward:      FeedForward 中间隐藏层的向量长度
+        """
         super(EncoderBlock, self).__init__()
         self.multi_attention = Multi_Attention(n_heads, hidden_attention, n_inputs, False)
         self.add_norm1 = Add_Norm(batch, sentence_len, n_inputs)

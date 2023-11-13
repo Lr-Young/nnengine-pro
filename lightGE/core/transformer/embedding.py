@@ -5,6 +5,10 @@ from lightGE.core.tensor import Tensor
 
 class PositionalEmbedding(Model):
     def __init__(self, embedding_len, sentence_len):
+        """
+        :param embedding_len:           单词嵌入式向量 Embedding的长度
+        :param sentence_len:            句子的长度（一个句子的单词数）
+        """
         super(PositionalEmbedding, self).__init__()
         self.encoding = np.zeros(sentence_len, embedding_len)
         pos = np.arange(0, sentence_len)

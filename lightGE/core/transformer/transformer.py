@@ -6,9 +6,21 @@ from lightGE.core.nn import Linear
 import numpy as np
 
 
+# Transformer模型
 class Transformer(Model):
     def __init__(self, encoder_block=3, decoder_block=3, batch=8, sentence_len=5, n_inputs=10, n_heads=3,
                  hidden_attention=10, hidden_feedforward=10, word_vec=512):
+        """
+        :param encoder_block:           Encoder模块中Encoder Block的个数
+        :param decoder_block:           Decoder模块中Decoder Block的个数
+        :param batch:                   batch个数
+        :param sentence_len:            句子的长度（一个句子的单词数）
+        :param n_inputs:                单词嵌入式向量 Embedding的长度
+        :param n_heads:                 Multi Attention中header的个数
+        :param hidden_attention:        self-attention输出的向量的长度
+        :param hidden_feedforward:      FeedForward 中间隐藏层的向量长度
+        :param word_vec:                word_vec的单词个数
+        """
         super(Transformer, self).__init__()
         self.encoder = Encoder(block=encoder_block, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs,
                                n_heads=n_heads, hidden_attention=hidden_attention,
@@ -33,5 +45,3 @@ if __name__ == '__main__':
     T = Transformer(encoder_block=5, decoder_block=5, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs)
     y: Tensor = T(batchD)
     print(y.shape)
-
-

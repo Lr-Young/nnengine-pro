@@ -6,6 +6,10 @@ from lightGE.core.nn import ReLu
 
 class FeedForward(Model):
     def __init__(self, n_inputs, hidden):
+        """
+        :param n_inputs:                self-attention输出的向量的长度
+        :param hidden:                  FeedForward 中间隐藏层的向量长度
+        """
         super(FeedForward, self).__init__()
         self.n_inputs = n_inputs
         self.hidden = hidden

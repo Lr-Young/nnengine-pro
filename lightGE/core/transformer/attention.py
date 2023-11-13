@@ -8,6 +8,11 @@ import numpy as np
 
 class Self_Attention(Model):
     def __init__(self, n_inputs, n_outputs, mask=False):
+        """
+        :param n_inputs:                单词嵌入式向量 Embedding的长度
+        :param n_outputs:               self-attention输出的向量的长度
+        :param mask:                    是否要进行mask操作（Encoder不需要 Decoder需要）
+        """
         super(Self_Attention, self).__init__()
         self.n_inputs = n_inputs
         self.n_outputs = n_outputs
@@ -37,6 +42,12 @@ class Self_Attention(Model):
 
 class Multi_Attention(Model):
     def __init__(self, n_heads, hidden_attention, n_inputs, mask=False):
+        """
+        :param n_heads:                 Multi Attention中header的个数
+        :param hidden_attention:        self-attention输出的向量的长度
+        :param n_inputs:                单词嵌入式向量 Embedding的长度
+        :param mask:                    是否要进行mask操作（Encoder不需要 Decoder需要）
+        """
         super(Multi_Attention, self).__init__()
         self.n_heads = n_heads
         self.hidden_attention = hidden_attention
@@ -54,7 +65,7 @@ class Multi_Attention(Model):
 
 
 def maskMat(shape) -> Tensor:
-    return Tensor(np.array([[-1e9 if j > i else 1 for j in range(shape[-1])] for i in range(shape[-2])]),
+    return Tensor(np.array([[-1e9 if j > i else 0 for j in range(shape[-1])] for i in range(shape[-2])]),
                   autograd=False)
 
 
