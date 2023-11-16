@@ -88,7 +88,7 @@ with st.sidebar:
         # parser.add_argument("number", type=int)
         # args = parser.parse_args()
         start = True
-        trainer, loss = config(number,optimizer)
+        trainer, loss = config(number, optimizer)
         end = True
     # arr_loss = np.concatenate((trainer.arr_eval_loss,trainer.arr_eval_loss),axis=1)
     # loss_line.add_rows({'train_loss': [trainer.arr_eval_loss]], 'val_loss': [trainer.arr_eval_loss]]})

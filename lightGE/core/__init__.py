@@ -5,4 +5,5 @@ from lightGE.core.tensor import Tensor, Op, AddOp, SubOp, MulOp, DivOp, PowOp, N
     SoftmaxOp, AbsOp, MaxOp, VarOp, SqrtOp, ReLuOp, Conv2dOp, CosOp, SinOp, MaxPool2dOp, AvgPool2dOp, \
     log, exp, abs, max, var, sqrt, cos, sin, sum, mean, softmax, tanh, sigmoid, relu, conv2d, max_pool2d, avg_pool2d, \
     TcGraph
-from lightGE.core.transformer.transformer import Transformer
+from lightGE.core.transformer import Transformer
+from lightGE.core.mnist import MNIST
