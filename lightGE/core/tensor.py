@@ -1,6 +1,9 @@
+import gc
+
 import numpy as np
 import scipy.special
 from typing import Iterable, List
+from memory_profiler import profile
 
 
 class Tensor(object):
@@ -31,10 +34,9 @@ class Tensor(object):
     def backward(self, grad=None, origin_id=None):
         if self.autograd:
             if grad is None:
-                grad = np.ones_like(self.data)
+                self.grad = np.ones_like(self.data)
             else:
                 self.grad += grad
-                grad = self.grad
                 if origin_id is not None:
                     if self.dependents[origin_id] == 0:
                         raise Exception("cannot backprop more than once")
@@ -42,7 +44,9 @@ class Tensor(object):
 
             if self.all_children_grads_accounted_for():
                 if self.creation_op is not None:
-                    self.creation_op.backward(grad)
+                    self.creation_op.backward(self.grad)
+                    self.grad = None
+                    self.creation_op = None
 
     def __add__(self, other):
         op: Op = AddOp(self, other)
@@ -1047,6 +1051,7 @@ class Conv2dOp(Op):
         self.calc()
         self.add_dependency()
 
+    # @profile()
     def calc(self):
         if self.output is None:
             self.img_cols, data = self._conv2d(self.input[0].data, self.input[1].data, self.stride, self.padding)
@@ -1054,6 +1059,7 @@ class Conv2dOp(Op):
             TcGraph.AddOp('conv2d', [self.input[0], self.input[1]], [self.output])
         return self.output
 
+    # @profile()
     def calc_grad_kernel(self, grad_output: np.ndarray):
         B, _, _, _ = grad_output.shape  # grad: (B, O, out_w, out_h)
         # kernel 的 grad
@@ -1071,6 +1077,7 @@ class Conv2dOp(Op):
         kernel_ = self._rotate180(self.input[1].data)
         return self._conv2d(grad_output_padding, kernel_, stride=1)[1]
 
+    # @profile()
     def _conv2d(self, img: np.ndarray, kernel: np.ndarray, stride=1, padding=0):
         """
         out_H = (H - K) // stride + 1

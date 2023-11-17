@@ -2,6 +2,8 @@ import pickle
 from tqdm import tqdm
 import numpy as np
 from lightGE.data import DataLoader
+from memory_profiler import profile
+import gc
 
 from lightGE.core.tensor import Tensor
 
@@ -56,18 +58,24 @@ class Trainer(object):
         batch_idx = 0
 
         for batch_x, batch_y in bar:
-            batch_idx += 1
-            y_truth = Tensor(batch_y, autograd=False)
-            y_pred = self.m(Tensor(batch_x, autograd=False))
-            loss: Tensor = self.lf(y_pred, y_truth)
-            loss.backward()
-            self.opt.step()
-            losses.append(loss.data)
-
-            bar.set_description("Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
-                                'Training loss: {},'.format(np.mean(losses)))
-
+            batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar)
         return np.mean(losses)
+
+    @profile()
+    def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar):
+        batch_idx += 1
+        y_truth = Tensor(batch_y, autograd=False)
+        y_pred = self.m(Tensor(batch_x, autograd=False))
+        loss: Tensor = self.lf(y_pred, y_truth)
+        loss.backward()
+        self.opt.step()
+        losses.append(loss.data)
+
+        bar.set_description("Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
+                            'Training loss: {},'.format(np.mean(losses)))
+
+        gc.collect()
+        return batch_idx
 
     def _eval_epoch(self, eval_dataloader):
         self.m.eval()
