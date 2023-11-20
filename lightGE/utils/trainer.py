@@ -1,11 +1,15 @@
 import pickle
+import sys
+
+import psutil
 from tqdm import tqdm
 import numpy as np
+
 from lightGE.data import DataLoader
 from memory_profiler import profile
 import gc
 
-from lightGE.core.tensor import Tensor
+from lightGE.core.tensor import Tensor, TcGraph, clear_non_parameter_tensor
 
 import logging
 
@@ -61,7 +65,7 @@ class Trainer(object):
             batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar)
         return np.mean(losses)
 
-    @profile()
+    #@profile()
     def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar):
         batch_idx += 1
         y_truth = Tensor(batch_y, autograd=False)
@@ -73,7 +77,8 @@ class Trainer(object):
 
         bar.set_description("Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
                             'Training loss: {},'.format(np.mean(losses)))
-
+        TcGraph.Clear()
+        clear_non_parameter_tensor(loss)
         gc.collect()
         return batch_idx
 
@@ -85,6 +90,9 @@ class Trainer(object):
             y_pred = self.m(Tensor(batch_x, autograd=False))
             loss: Tensor = self.lf(y_pred, y_truth)
             losses.append(loss.data)
+            TcGraph.Clear()
+            clear_non_parameter_tensor(loss)
+            gc.collect()
         logging.info("Validation loss: {}".format(np.mean(losses)), )
 
         return np.mean(losses)

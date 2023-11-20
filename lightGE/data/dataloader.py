@@ -24,6 +24,13 @@ class Dataset(object):
         test_dataset = Dataset(self.x[split_idx:], self.y[split_idx:])
         return train_dataset, test_dataset
 
+    def scaled_split(self, ratio, scaled_ration):
+        split_idx = int(len(self) * ratio)
+        split_step = int(1 / scaled_ration)
+        train_dataset = Dataset(self.x[:split_idx:split_step], self.y[:split_idx:split_step])
+        test_dataset = Dataset(self.x[split_idx::split_step], self.y[split_idx::split_step])
+        return train_dataset, test_dataset
+
     @deprecated(version='1.0.0', reason="You should use function: padding")
     def padding_old(self, pad_size):
         padding_x = np.zeros((pad_size, *self.x.shape[1:]))

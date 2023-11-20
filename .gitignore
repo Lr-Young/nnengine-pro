@@ -5,3 +5,13 @@
 ./lightGE/*/__pycache
 ./test/
 lry_test.py
+/memory_consumption1.txt
+/memory_consumption2.txt
+/memory_consumption3.txt
+/memory_consumption4.txt
+/memory_consumption5.txt
+/refcount log.txt
+/refcount log1.txt
+/refcount log2.txt
+/refcount log3.txt
+

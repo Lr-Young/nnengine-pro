@@ -1,4 +1,6 @@
 import gc
+import queue
+import sys
 
 import numpy as np
 import scipy.special
@@ -45,8 +47,6 @@ class Tensor(object):
             if self.all_children_grads_accounted_for():
                 if self.creation_op is not None:
                     self.creation_op.backward(self.grad)
-                    self.grad = None
-                    self.creation_op = None
 
     def __add__(self, other):
         op: Op = AddOp(self, other)
@@ -305,7 +305,8 @@ class TcGraph:
         return ''.join(op_list)
 
     def clear(self):
-        pass
+        self.graph.clear()
+        self.tmap.clear()
 
     def getTensor(self, t):
         '''
@@ -314,7 +315,7 @@ class TcGraph:
         tmap = self.tmap
         assert type(t) == Tensor and "getTensor input only suppor Tensor."
         if t not in tmap:
-            print('TcGraph: Warning: current tensor not managed.')
+            #print('TcGraph: Warning: current tensor not managed.')
             return self.addTensor(t)
 
         # assert t.get_tcg_id() == tmap[t] and "tcg_id and id managed in TcGraph must be the same."
@@ -1339,3 +1340,16 @@ def max_pool2d(t: Tensor, kernel_size: int, stride: int, padding: int) -> Tensor
 
 def avg_pool2d(t: Tensor, kernel_size: int, stride: int, padding: int) -> Tensor:
     return AvgPool2dOp(t, kernel_size, stride, padding).calc()
+
+
+def clear_non_parameter_tensor(root: Tensor):
+    tensor_queue: queue.Queue[Tensor] = queue.Queue()
+    tensor_queue.put(root)
+    while not tensor_queue.empty():
+        t = tensor_queue.get()
+        if t.creation_op is not None:
+            for input_tensor in t.creation_op.input:
+                tensor_queue.put(input_tensor)
+            t.creation_op.input.clear()
+            t.creation_op.output = None
+            t.creation_op = None
