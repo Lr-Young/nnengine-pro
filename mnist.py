@@ -1,6 +1,5 @@
 import tqdm
 
-import lry_test
 from lightGE.data.dataloader import Dataset
 from lightGE.core import Tensor, Model, Conv2d, Linear, ReLu, Dropout2d, MaxPool2d, Sequential
 from lightGE.utils import SGD, Trainer, nll_loss
@@ -35,8 +34,7 @@ if __name__ == '__main__':
     opt = SGD(parameters=m.parameters(), lr=0.01)
 
     cache_path = 'tmp/mnist.pkl'
-    for ration in [1.0, 0.8, 0.6, 0.4, 0.2]:
-        lry_test.FileLogger.new_file()
+    for ration in [1.0]:
         train_dataset, eval_dataset = mnist_dataset.scaled_split(0.7, ration)
         trainer = Trainer(model=m, optimizer=opt, loss_fun=nll_loss,
                           config={'batch_size': 128,
