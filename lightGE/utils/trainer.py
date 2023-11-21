@@ -65,8 +65,9 @@ class Trainer(object):
             batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar)
         return np.mean(losses)
 
-    #@profile()
+    # @profile()
     def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar):
+        gc.collect()
         batch_idx += 1
         y_truth = Tensor(batch_y, autograd=False)
         y_pred = self.m(Tensor(batch_x, autograd=False))
@@ -78,21 +79,20 @@ class Trainer(object):
         bar.set_description("Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
                             'Training loss: {},'.format(np.mean(losses)))
         TcGraph.Clear()
-        clear_non_parameter_tensor(loss)
-        gc.collect()
+        # clear_non_parameter_tensor(loss)
         return batch_idx
 
     def _eval_epoch(self, eval_dataloader):
         self.m.eval()
         losses = []
         for batch_x, batch_y in eval_dataloader:
+            gc.collect()
             y_truth = Tensor(batch_y, autograd=False)
             y_pred = self.m(Tensor(batch_x, autograd=False))
             loss: Tensor = self.lf(y_pred, y_truth)
             losses.append(loss.data)
             TcGraph.Clear()
-            clear_non_parameter_tensor(loss)
-            gc.collect()
+            # clear_non_parameter_tensor(loss)
         logging.info("Validation loss: {}".format(np.mean(losses)), )
 
         return np.mean(losses)

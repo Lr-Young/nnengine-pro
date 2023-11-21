@@ -38,7 +38,7 @@ if __name__ == '__main__':
         train_dataset, eval_dataset = mnist_dataset.scaled_split(0.7, ration)
         trainer = Trainer(model=m, optimizer=opt, loss_fun=nll_loss,
                           config={'batch_size': 128,
-                                  'epochs': 2,
+                                  'epochs': 10,
                                   'shuffle': False,
                                   'save_path': cache_path})
 
