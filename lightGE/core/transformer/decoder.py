@@ -39,13 +39,14 @@ class Decoder(Model):
         self.blocks = [DecoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_attention, hidden_feedforward) for _
                        in range(block)]
 
-    def forward(self, input: Tensor) -> Tensor:
+    def forward(self, encoder: Tensor, output: Tensor) -> Tensor:
         """
-        :param inputs: input is Encoder out mat C
+        :param encoder: encoder is Encoder out mat C
+        :param output:  output is the label sentence
         :return: [batch, sentence_len, n_inputs]
         """
-        x = input
+        x = output
         for block in self.blocks:
-            x = block((x, input))
+            x = block((x, encoder))
         return x
 

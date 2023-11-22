@@ -30,18 +30,20 @@ class Transformer(Model):
                                hidden_feedforward=hidden_feedforward)
         self.linear = Linear(n_inputs, word_vec)
 
-    def forward(self, input: Tensor) -> Tensor:
+    def forward(self, input: Tensor, output: Tensor) -> Tensor:
         C = self.encoder(input)
-        x = self.decoder(C)
-        x: Tensor = self.linear(x)
-        return x.softmax()
+        x = self.decoder(C, output)
+        # x: Tensor = self.linear(x)
+        # x = x.softmax()
+        return x
 
 
 if __name__ == '__main__':
     batch = 5
     sentence_len = 10
     n_inputs = 20
-    batchD = Tensor(np.array(np.random.randn(batch, sentence_len, n_inputs)))
+    batchInput = Tensor(np.array(np.random.randn(batch, sentence_len, n_inputs)))
+    batchOutput = Tensor(np.array(np.random.randn(batch, sentence_len, n_inputs)))
     T = Transformer(encoder_block=5, decoder_block=5, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs)
-    y: Tensor = T(batchD)
+    y: Tensor = T(batchInput, batchOutput)
     print(y.shape)
