@@ -2,8 +2,8 @@ import codecs
 
 import jieba
 
-from subword_nmt.learn_bpe import learn_bpe
-from subword_nmt.apply_bpe import BPE
+from lightGE.data.segmentation.subword_nmt.learn_bpe import learn_bpe
+from lightGE.data.segmentation.subword_nmt.apply_bpe import BPE
 
 
 def segment_bpe(file_path: str, num_symbols=10000, min_frequency=2) -> [str, int, int]:
