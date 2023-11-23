@@ -1,3 +1,5 @@
+import time
+
 import streamlit as st
 
 # -- Set page config
@@ -71,4 +73,11 @@ if __name__ == '__main__':
     Two (or more) newline characters in a row will result in a hard return.
     '''
     st.markdown(multi)
+    st.warning('This is a warning', icon="⚠️")
+    st.info('This is a purely informational message', icon="ℹ️")
+    st.success('This is a success message!', icon="✅")
+    st.error('This is an error', icon="🚨")
+
+    e = RuntimeError('This is an exception of type RuntimeError')
+    st.exception(e)
 

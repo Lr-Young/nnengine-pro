@@ -13,7 +13,7 @@ def maeLoss(pred: Tensor, target: Tensor) -> Tensor:
 
 def crossEntropyLoss(pred: Tensor, target: Tensor) -> Tensor:
     return -target * pred.log() - (Tensor(np.ones_like(pred.data)) - target) * (
-                Tensor(np.ones_like(pred.data)) - pred.log())
+            Tensor(np.ones_like(pred.data)) - pred.log())
 
 
 def huberLoss(pred: Tensor, target: Tensor) -> Tensor:
@@ -26,3 +26,21 @@ def huberLoss(pred: Tensor, target: Tensor) -> Tensor:
 
 def nll_loss(pred: Tensor, target: Tensor) -> Tensor:
     return (-pred * target).sum(1).mean(0)
+
+
+class LossFuncFactory:
+    def __init__(self):
+        pass
+
+    def generate(self, name):
+        # 'mseLoss', 'crossEntropyLoss', 'huberLoss', 'nll_loss')
+        if name == 'mseLoss':
+            return mseLoss
+        elif name == 'maeLoss':
+            return maeLoss
+        elif name == 'crossEntropyLoss':
+            return crossEntropyLoss
+        elif name == 'huberLoss':
+            return huberLoss
+        elif name == 'nll_loss':
+            return nll_loss
