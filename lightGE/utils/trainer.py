@@ -30,6 +30,9 @@ class Trainer(object):
         self.shuffle = config['shuffle']
         self.save_path = config['save_path']
 
+    def __init__(self, load_path):
+        self.load_model(load_path)
+
     def train(self, train_dataset, eval_dataset):
         train_dataloader = DataLoader(train_dataset, self.batch_size, shuffle=self.shuffle)
         eval_dataloader = DataLoader(eval_dataset, self.batch_size, shuffle=self.shuffle)
