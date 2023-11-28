@@ -24,16 +24,11 @@ class DecoderBlock(Model):
         self.feed_forward = FeedForward(n_inputs, hidden_feedforward)
         self.add_norm3 = Add_Norm(batch, sentence_len, n_inputs)
 
-    def forward(self, inputs: Tuple[Tensor],  encode_len=-1, output_len=-1) -> Tensor:
-        '''
-        :param inputs:                  （x,encoder）
-        :param encode_len:              encoder结果的实际长度
-        :param output_len:              output的实际长度
-        :return:
-        '''
-        mask_multi_out1 = self.multi_attention((inputs[0],),actual_len = output_len)
+
+    def forward(self, inputs: Tuple[Tensor],inputLens, outputLens) -> Tensor:
+        mask_multi_out1 = self.mask_multi_attention((inputs[0],),outputLens)
         add_out1 = self.add_norm1((inputs[0], mask_multi_out1))
-        multi_out2 = self.multi_attention((add_out1, inputs[1]),actual_len = encode_len)
+        multi_out2 = self.multi_attention((add_out1, inputs[1]),inputLens)
         add_out2 = self.add_norm2((add_out1, multi_out2))
         feed_out = self.feed_forward(add_out2)
         return self.add_norm3((add_out2, feed_out))
@@ -45,7 +40,7 @@ class Decoder(Model):
         self.blocks = [DecoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_attention, hidden_feedforward) for _
                        in range(block)]
 
-    def forward(self, encoder: Tensor, output: Tensor, encode_len = -1, output_len = -1) -> Tensor:
+    def forward(self, encoder: Tensor, output: Tensor,inputLens, outputLens) -> Tensor:
         """
         :param encoder: encoder is Encoder out mat C
         :param output:  output is the label sentence
@@ -53,6 +48,6 @@ class Decoder(Model):
         """
         x = output
         for block in self.blocks:
-            x = block((x, encoder, encode_len, output_len))
-
+            x = block((x, encoder),inputLens, outputLens)
+        return x
 
