@@ -18,17 +18,21 @@ logging.basicConfig(level=logging.INFO)
 
 class Trainer(object):
 
-    def __init__(self, model, optimizer, loss_fun, config, schedule=None):
-        self.m = model
-        self.opt = optimizer
-        self.sche = schedule
-        self.lf = loss_fun
-        self.arr_train_loss = []
-        self.arr_eval_loss = []
-        self.epochs = config['epochs']
-        self.batch_size = config['batch_size']
-        self.shuffle = config['shuffle']
-        self.save_path = config['save_path']
+    def __init__(self, model, optimizer, loss_fun, config, schedule=None, load_path=None):
+        if load_path is not None:
+            self.load_model(load_path)
+        else:
+            self.m = model
+            self.opt = optimizer
+            self.sche = schedule
+            self.lf = loss_fun
+            self.arr_train_loss = []
+            self.arr_eval_loss = []
+            self.epochs = config['epochs']
+            self.batch_size = config['batch_size']
+            self.shuffle = config['shuffle']
+            self.save_path = config['save_path']
+
 
     def train(self, train_dataset, eval_dataset):
         train_dataloader = DataLoader(train_dataset, self.batch_size, shuffle=self.shuffle)

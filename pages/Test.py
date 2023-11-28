@@ -4,7 +4,7 @@ import time
 import pandas as pd
 import streamlit as st
 from lightGE.data import Dataset
-from lightGE.utils import mseLoss, maeLoss, crossEntropyLoss, OptimizerFactory
+from lightGE.utils import OptimizerFactory, LossFuncFactory
 from lightGE.core.nn import Linear
 from lightGE.utils.scheduler import MultiStepLR, StepLR, Exponential, Cosine
 from streamlit_echarts import st_echarts, JsCode
@@ -47,7 +47,8 @@ end = False
 if 'download' not in st.session_state:
     st.session_state.download = False
 
-def config(Number: int,optimizer):
+
+def config(Number: int, Optimizer, Loss_func):
     # 定义线性层
     m = Linear(2, 1)
 
@@ -64,11 +65,11 @@ def config(Number: int,optimizer):
     train_dataset, test_dataset = dataset.split(0.8)
 
     # 优化器
-    opt = OptimizerFactory(parameters=m.parameters(), lr=0.01).generate(optimizer)
-    print(opt)
+    opt = OptimizerFactory(parameters=m.parameters(), lr=0.01).generate(Optimizer)
+    loss_f = LossFuncFactory().generate(Loss_func)
     sch = MultiStepLR(opt, [10, 20, 30, 40, 50, 60, 70, 80, 90])
 
-    trainer = Trainer(m, opt, mseLoss, {
+    trainer = Trainer(m, opt, loss_f, {
         "epochs": number,
         "batch_size": 10,
         "shuffle": True,
@@ -81,14 +82,18 @@ def config(Number: int,optimizer):
 
 with st.sidebar:
     number = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
-    optimizer = st.selectbox('**选择优化器:**', ('SGD','Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
+    optimizer = st.selectbox('**选择优化器:**', ('SGD', 'Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'),
+                             help='这里是一些建议')
+    loss_func = st.selectbox('**选择损失函数:**', ('mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss', 'nll_loss'),
+                             help='这里是一些建议')
+
     save_model = st.checkbox('*Save the model*')
     checked = st.button(':sparkles: :rainbow[Start Train]')
     if checked:
         # parser.add_argument("number", type=int)
         # args = parser.parse_args()
         start = True
-        trainer, loss = config(number, optimizer)
+        trainer, loss = config(number, optimizer, loss_func)
         end = True
     # arr_loss = np.concatenate((trainer.arr_eval_loss,trainer.arr_eval_loss),axis=1)
     # loss_line.add_rows({'train_loss': [trainer.arr_eval_loss]], 'val_loss': [trainer.arr_eval_loss]]})
@@ -155,7 +160,6 @@ if start:
     end = True
 
 
-
 def click_download():
     st.session_state.download = True
 
@@ -173,7 +177,7 @@ if st.session_state.download:
     st.balloons()
     save_model = False
 st.session_state.download = False
-    # arr_loss = np.vstack((trainer.arr_train_loss, trainer.arr_eval_loss)).transpose()
-    # row_array = pd.Series([1, 2, 3, 4, 5, 6])
-    # chart_data = pd.DataFrame(arr_loss, columns=["train_loss", "eval_loss"])
-    # loss_line = st.line_chart(chart_data)
+# arr_loss = np.vstack((trainer.arr_train_loss, trainer.arr_eval_loss)).transpose()
+# row_array = pd.Series([1, 2, 3, 4, 5, 6])
+# chart_data = pd.DataFrame(arr_loss, columns=["train_loss", "eval_loss"])
+# loss_line = st.line_chart(chart_data)
