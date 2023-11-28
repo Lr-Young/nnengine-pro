@@ -58,7 +58,7 @@ with st.sidebar:
 
 if check_eval:
     cache_path = 'tmp/mnist.pkl'
-    trainer = Trainer(cache_path)
+    trainer = Trainer(cache_path=cache_path)
     mnist_dataset = MnistDataset()
     mnist_dataset.load_data('./res/mnist/')
     train_dataset, eval_dataset = mnist_dataset.split(0.9)
