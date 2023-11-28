@@ -37,28 +37,30 @@ with st.sidebar:
         loss_func = st.selectbox('**选择损失函数:**', ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
                                  help='这里是一些建议')
         save_model = st.checkbox('*Save the model*')
-        checked = st.button(':sparkles: :rainbow[Start Train]')
+        check_train = st.button(':sparkles: :rainbow[Start Train]')
 
-        if checked:
-            start = True
-            config = Config(dataset='MnistDataset', dataDir=dataDir, model='MNIST', epochs=epochs, optimizer=optimizer, loss=loss_func)
-            mnist_dataset = config.dataset
-            m = config.model
-            trainer = config.trainer
 
-            train_dataset, eval_dataset = mnist_dataset.split(0.7)
-            trainer.train(train_dataset, eval_dataset)
-            end = True
-            evaluate(trainer.m, eval_dataset)
     with tab_eval:
         st.header("模型预测")
         uploaded_file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg"])
 
         check_eval = st.button(':sparkles: :rainbow[开始预测]')
 
+if check_train:
+    start = True
+    config = Config(dataset='MnistDataset', dataDir=dataDir, model='MNIST', epochs=epochs, optimizer=optimizer, loss=loss_func)
+    mnist_dataset = config.dataset
+    m = config.model
+    trainer = config.trainer
+
+    train_dataset, eval_dataset = mnist_dataset.split(0.7)
+    trainer.train(train_dataset, eval_dataset)
+    end = True
+    evaluate(trainer.m, eval_dataset)
+
 if check_eval:
     cache_path = 'tmp/mnist.pkl'
-    trainer = Trainer(cache_path=cache_path)
+    trainer = Trainer(load_path=cache_path)
     mnist_dataset = MnistDataset()
     mnist_dataset.load_data('./res/mnist/')
     train_dataset, eval_dataset = mnist_dataset.split(0.9)
