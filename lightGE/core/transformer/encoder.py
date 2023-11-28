@@ -21,8 +21,13 @@ class EncoderBlock(Model):
         self.feedforward = FeedForward(n_inputs, hidden_feedforward)
         self.add_norm2 = Add_Norm(batch, sentence_len, n_inputs)
 
-    def forward(self, input: Tensor) -> Tensor:
-        multi_out = self.multi_attention((input,))
+    def forward(self, input: Tensor, actual_len) -> Tensor:
+        '''
+        :param input:
+        :param mask:
+        :return:                          batch * sentence_len * n_inputs
+        '''
+        multi_out = self.multi_attention((input,),actual_len=actual_len)
         add1_out = self.add_norm1((input, multi_out))
         feed_out = self.feedforward(add1_out)
         return self.add_norm2((add1_out, feed_out))
@@ -34,8 +39,8 @@ class Encoder(Model):
         self.blocks = [EncoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_attention, hidden_feedforward) for _
                        in range(block)]
 
-    def forward(self, input: Tensor) -> Tensor:
+    def forward(self, input: Tensor, actual_len) -> Tensor:
         x = input
         for block in self.blocks:
-            x = block(x)
+            x = block(x,actual_len=actual_len)
         return x

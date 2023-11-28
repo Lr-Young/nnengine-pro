@@ -5,7 +5,7 @@ from lightGE.core.nn import Linear
 from lightGE.core.tensor import Tensor, contact
 import numpy as np
 
-
+# Todo mask 空字符
 class Self_Attention(Model):
     def __init__(self, n_inputs, n_outputs, mask=False):
         """
@@ -24,7 +24,12 @@ class Self_Attention(Model):
         self.Wk = Tensor(Wk, autograd=True)
         self.Wv = Tensor(Wv, autograd=True)
 
-    def forward(self, inputs: Tuple[Tensor]):
+    def forward(self, inputs: Tuple[Tensor], actual_len = -1):
+        '''
+        :param inputs:
+        :param actual_len:          输入语句的实际长度，即embedding中有效的长度，超出actual_len的部分将被mask
+        :return:
+        '''
         Q: Tensor = inputs[0].mm(self.Wq)
         if len(inputs) == 1:
             K: Tensor = inputs[0].mm(self.Wk)
@@ -34,6 +39,10 @@ class Self_Attention(Model):
             V: Tensor = inputs[1].mm(self.Wv)
 
         attention: Tensor = Q.bmm(K.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
+        # mask空字符
+        if actual_len != -1:
+            attention = attention + maskByLen(attention.shape, actual_len)
+        # mask后续词
         if self.mask:
             attention = attention + maskMat(attention.shape)
         soft_attention: Tensor = attention.softmax()
@@ -59,8 +68,8 @@ class Multi_Attention(Model):
             self.self_attention.append(Self_Attention(self.n_inputs, self.hidden_attention, self.mask))
         self.linear = Linear(self.n_heads * self.hidden_attention, self.n_outputs)
 
-    def forward(self, inputs: Tuple[Tensor]):
-        con = contact([self.self_attention[i](inputs) for i in range(self.n_heads)], axis=-1)
+    def forward(self, inputs: Tuple[Tensor], actual_len=-1):
+        con = contact([self.self_attention[i](inputs, actual_len) for i in range(self.n_heads)], axis=-1)
         return self.linear(con)
 
 
@@ -68,6 +77,10 @@ def maskMat(shape) -> Tensor:
     return Tensor(np.array([[-1e9 if j > i else 0 for j in range(shape[-1])] for i in range(shape[-2])]),
                   autograd=False)
 
+def maskByLen(shape, actual_len):
+
+    return  Tensor(np.array([[-1e9 if i>=actual_len or j>=actual_len else 0 for j in range(shape[-1])]
+                             for i in range(shape[-2])]),  autograd= False)
 
 # s = Self_Attention(4, 5)
 #

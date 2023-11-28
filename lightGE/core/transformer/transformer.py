@@ -17,7 +17,7 @@ class Transformer(Model):
         :param sentence_len:            句子的长度（一个句子的单词数）
         :param n_inputs:                单词嵌入式向量 Embedding的长度
         :param n_heads:                 Multi Attention中header的个数
-        :param hidden_attention:        self-attention输出的向量的长度
+        :param hidden_attention:        self-attention输出的向量的长度 ?
         :param hidden_feedforward:      FeedForward 中间隐藏层的向量长度
         :param word_vec:                word_vec的单词个数
         """
@@ -30,12 +30,13 @@ class Transformer(Model):
                                hidden_feedforward=hidden_feedforward)
         self.linear = Linear(n_inputs, word_vec)
 
-    def forward(self, input: Tensor, output: Tensor) -> Tensor:
-        C = self.encoder(input)
-        x = self.decoder(C, output)
+    def forward(self, input: Tensor, output: Tensor,  encode_len=-1, output_len=-1) -> Tensor:
+        C = self.encoder(input, encode_len)
+        x = self.decoder(C, output, encode_len,output_len)
         # x: Tensor = self.linear(x)
         # x = x.softmax()
         return x
+
 
 
 if __name__ == '__main__':
@@ -46,4 +47,6 @@ if __name__ == '__main__':
     batchOutput = Tensor(np.array(np.random.randn(batch, sentence_len, n_inputs)))
     T = Transformer(encoder_block=5, decoder_block=5, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs)
     y: Tensor = T(batchInput, batchOutput)
+
+
     print(y.shape)
