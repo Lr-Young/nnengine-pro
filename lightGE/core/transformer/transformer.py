@@ -46,8 +46,8 @@ if __name__ == '__main__':
     n_inputs = 20
     batchInput = Tensor(np.array(np.random.randn(batch, sentence_len, n_inputs)))
     batchOutput = Tensor(np.array(np.random.randn(batch, sentence_len, n_inputs)))
-    inputLen = [8,0,6,1,9]
-    outputLen  = [1,2,3,4,5]
+    inputLen = [8, 0, 6, 1, 9]
+    outputLen = [1, 2, 3, 4, 5]
     T = Transformer(encoder_block=5, decoder_block=5, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs)
     y: Tensor = T(batchInput, batchOutput, inputLen, outputLen)
     print(y.shape)

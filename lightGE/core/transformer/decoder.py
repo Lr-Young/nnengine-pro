@@ -26,9 +26,9 @@ class DecoderBlock(Model):
 
 
     def forward(self, inputs: Tuple[Tensor],inputLens, outputLens) -> Tensor:
-        mask_multi_out1 = self.mask_multi_attention((inputs[0],),outputLens)
+        mask_multi_out1 = self.mask_multi_attention((inputs[0],), (outputLens,))
         add_out1 = self.add_norm1((inputs[0], mask_multi_out1))
-        multi_out2 = self.multi_attention((add_out1, inputs[1]),inputLens)
+        multi_out2 = self.multi_attention((add_out1, inputs[1]), (outputLens, inputLens))
         add_out2 = self.add_norm2((add_out1, multi_out2))
         feed_out = self.feed_forward(add_out2)
         return self.add_norm3((add_out2, feed_out))

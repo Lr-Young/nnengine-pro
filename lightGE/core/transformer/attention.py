@@ -23,7 +23,7 @@ class Self_Attention(Model):
         self.Wk = Tensor(Wk, autograd=True)
         self.Wv = Tensor(Wv, autograd=True)
 
-    def forward(self, inputs: Tuple[Tensor],inputLens):
+    def forward(self, inputs: Tuple[Tensor], masks: Tuple[list]):
         Q: Tensor = inputs[0].mm(self.Wq)
         if len(inputs) == 1:
             K: Tensor = inputs[0].mm(self.Wk)
@@ -35,7 +35,7 @@ class Self_Attention(Model):
         attention: Tensor = Q.bmm(K.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
         if self.mask:
             attention = attention + maskMat(attention.shape)
-        attention = lenMask(attention.shape, inputLens) + attention
+        attention = lenMask(attention.shape, masks) + attention
         soft_attention: Tensor = attention.softmax()
         return soft_attention.bmm(V)
 
@@ -60,8 +60,8 @@ class Multi_Attention(Model):
         self.linear = Linear(self.n_heads * self.hidden_attention, self.n_outputs)
 
 
-    def forward(self, inputs: Tuple[Tensor], inputLens):
-        con = contact([self.self_attention[i](inputs, inputLens) for i in range(self.n_heads)], axis=-1)
+    def forward(self, inputs: Tuple[Tensor], masks: Tuple[list]):
+        con = contact([self.self_attention[i](inputs, masks) for i in range(self.n_heads)], axis=-1)
         return self.linear(con)
 
 
@@ -70,15 +70,14 @@ def maskMat(shape) -> Tensor:
                   autograd=False)
 
 
-def lenMask(shape, inputLens):
-    mask = np.zeros(shape,dtype = 'float64')
-    for i in range(shape[0]):
-        for j in range(shape[1]):
-            for k in range(shape[2]):
-                if j >= inputLens[i] or k >= inputLens[i]:
-                    mask[i][j][k] = -1e9
-    # print(mask[3])
-    return Tensor(mask)
+def lenMask(shape, masks: Tuple[list]):
+    mask_i = masks[0]
+    if len(masks) == 1:
+        mask_j = mask_i
+    else:
+        mask_j = masks[1]
+
+    return Tensor(np.array([[[-1e9 if j >= mask_j[b_index] or i >= mask_i[b_index] else 0 for j in range(shape[2])] for i in range(shape[1])] for b_index in range(shape[0])]))
 
 # s = Self_Attention(4, 5)
 #

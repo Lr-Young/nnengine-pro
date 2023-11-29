@@ -22,7 +22,7 @@ class EncoderBlock(Model):
         self.add_norm2 = Add_Norm(batch, sentence_len, n_inputs)
 
     def forward(self, input: Tensor, inputLens) -> Tensor:
-        multi_out = self.multi_attention((input,),inputLens)
+        multi_out = self.multi_attention((input,), (inputLens,))
         add1_out = self.add_norm1((input, multi_out))
         feed_out = self.feedforward(add1_out)
         return self.add_norm2((add1_out, feed_out))
@@ -38,5 +38,5 @@ class Encoder(Model):
     def forward(self, input: Tensor, inputLens) -> Tensor:
         x = input
         for block in self.blocks:
-            x = block(x,inputLens)
+            x = block(x, inputLens)
         return x
