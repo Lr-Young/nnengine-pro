@@ -26,3 +26,13 @@ def huberLoss(pred: Tensor, target: Tensor) -> Tensor:
 
 def nll_loss(pred: Tensor, target: Tensor) -> Tensor:
     return (-pred * target).sum(1).mean(0)
+
+
+def multi_classification_cross_entropy_loss(pred: Tensor, target: Tensor) -> Tensor:
+    """
+
+    :param pred:       (..., n, d) at least 2 dimensions
+    :param target:     (..., n, d) at least 2 dimensions
+    :return:           (1) 1 dimensions
+    """
+    return (-target * pred.log()).mean(-2).sum(None)

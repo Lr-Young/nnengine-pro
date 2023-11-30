@@ -17,7 +17,7 @@ class FeedForward(Model):
         self.relu1 = ReLu()
         self.linear2 = Linear(hidden, n_inputs)
 
-    def forward(self, input: Tensor) -> Tensor:
-        x = self.linear1(input)
+    def forward(self, inputs: Tensor) -> Tensor:
+        x = self.linear1(inputs)
         x = self.relu1(x)
         return self.linear2(x)

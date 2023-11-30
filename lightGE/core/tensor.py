@@ -16,6 +16,7 @@ class Tensor(object):
 
         self.data = np.array(data, dtype=np.float64)
         self.shape = self.data.shape
+        self.ndim = self.data.ndim
         self.autograd = autograd
         if autograd:
             self.grad = np.zeros_like(self.data)
@@ -204,8 +205,8 @@ class Tensor(object):
         op: Op = ReshapeOp(self, shape)
         return op.calc()
 
-    def contact(self, other, axes):
-        op: Op = ContactOp(self, other, axes)
+    def concat(self, other, axes):
+        op: Op = ConcatOp(self, other, axes)
         return op.calc()
 
     def __repr__(self):
@@ -501,13 +502,24 @@ class MatMulOp(Op):
     then
         grad(A) = grad(C) @ B.T
         grad(B) = A.T @ grad(C)
+
+    supports k (k > 2) dimensions of matrix multiplication
+
     """
 
     def __init__(self, t1: Tensor, t2: Tensor):
         super(MatMulOp, self).__init__([t1, t2])
+        '''
         self.grad_fn = [
             lambda grad, out, args: grad @ args[1].data.transpose(),
             lambda grad, out, args: args[0].data.transpose() @ grad
+        ]
+        '''
+        self.grad_fn = [
+            lambda grad, out, args: (grad @ args[1].data.transpose(list(range(args[1].data.ndim - 2)) + [-1, -2]))
+            .sum(tuple(range(grad.ndim - args[0].data.ndim))),
+            lambda grad, out, args: (args[0].data.transpose(list(range(args[0].data.ndim - 2)) + [-1, -2]) @ grad)
+            .sum(tuple(range(grad.ndim - args[1].data.ndim)))
         ]
         self.calc()
         self.add_dependency()
@@ -726,17 +738,17 @@ def reduce_shape(shape: tuple, axes: [None, int, Iterable]):
     return axes, _shape
 
 
-def contact_shape(shapes: List[tuple], axes: [None, int]):
+def concat_shape(shapes: List[tuple], axes: [None, int]):
     if axes is None:
         return None, shapes[0]
 
     _shapes = [list(x) for x in shapes]
 
-    contactSum = 0
+    concat_sum = 0
     for _shape in _shapes:
-        contactSum += _shape[axes]
+        concat_sum += _shape[axes]
 
-    _shapes[0][axes] = contactSum
+    _shapes[0][axes] = concat_sum
 
     return axes, tuple(_shapes[0])
 
@@ -976,7 +988,7 @@ class TransposeOp(Op):
             self.axes = axes
         self.grad_fn = [
             lambda grad, out, args: grad.transpose(
-                list(range(len(self.axes))).sort(key=lambda x: self.axes[x])
+                sorted(range(len(self.axes)), key=lambda x: self.axes[x])
             )
         ]
         self.calc()
@@ -1016,13 +1028,12 @@ class ReshapeOp(Op):
         return self.output
 
 
-class ContactOp(Op):
+class ConcatOp(Op):
     def __init__(self, t_list: List[Tensor], axis: [None, int]):
-        super(ContactOp, self).__init__(t_list)
+        super(ConcatOp, self).__init__(t_list)
         shapes = [x.shape for x in t_list]
-        self.axis, self._shape = contact_shape(shapes, axis)
+        self.axis, self._shape = concat_shape(shapes, axis)
 
-        self.grad_fn = []
         self.grad_fn = [
             lambda grad, out, args: np.split(grad, len(t_list), axis=axis)[i] for i in range(len(t_list))
         ]
@@ -1031,12 +1042,12 @@ class ContactOp(Op):
 
     def calc(self):
         if self.output is None:
-            contact = self.input[0].data
+            concat_data = self.input[0].data
             for index, t in enumerate(self.input):
                 if index != len(self.input) - 1:
-                    contact = np.concatenate((contact, self.input[index + 1].data), axis=self.axis)
-            self.output: Tensor = Tensor(contact, creation_op=self, autograd=any(t.autograd for t in self.input))
-            TcGraph.AddOp('contact', self.input, [self.output])
+                    concat_data = np.concatenate((concat_data, self.input[index + 1].data), axis=self.axis)
+            self.output: Tensor = Tensor(concat_data, creation_op=self, autograd=any(t.autograd for t in self.input))
+            TcGraph.AddOp('concat', self.input, [self.output])
         return self.output
 
 
@@ -1326,8 +1337,8 @@ def sqrt(t: Tensor) -> Tensor:
     return t.sqrt()
 
 
-def contact(t_list: List[Tensor], axis: [None, int]) -> Tensor:
-    return ContactOp(t_list, axis).calc()
+def concat(t_list: List[Tensor], axis: [None, int]) -> Tensor:
+    return ConcatOp(t_list, axis).calc()
 
 
 def conv2d(t: Tensor, kernel: Tensor, stride: int, padding: int) -> Tensor:

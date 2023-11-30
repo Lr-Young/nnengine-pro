@@ -24,7 +24,7 @@ class Dataset(object):
         test_dataset = Dataset(self.x[split_idx:], self.y[split_idx:])
         return train_dataset, test_dataset
 
-    def scaled_split(self, ratio, scaled_ration):
+    def scaled_split(self, ratio, scaled_ration = 0.5):
         split_idx = int(len(self) * ratio)
         split_step = int(1 / scaled_ration)
         train_dataset = Dataset(self.x[:split_idx:split_step], self.y[:split_idx:split_step])

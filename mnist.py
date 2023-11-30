@@ -9,6 +9,8 @@ from lightGE.data import DataLoader
 from lightGE.core.mnist import MNIST
 from lightGE.data.mnist import MnistDataset
 
+from lightGE.utils.predictor import Predictor
+
 
 def evaluate(model, dataset):
     model.eval()
@@ -30,19 +32,23 @@ if __name__ == '__main__':
     mnist_dataset = MnistDataset()
     mnist_dataset.load_data('./res/mnist/')
 
+    predictor = Predictor()
+    predictor.load_model("tmp/mnist.pkl")
+    # m = predictor.model
     m = MNIST()
     opt = SGD(parameters=m.parameters(), lr=0.01)
 
     cache_path = 'tmp/mnist.pkl'
-    for ration in [1.0]:
-        train_dataset, eval_dataset = mnist_dataset.scaled_split(0.7, ration)
-        trainer = Trainer(model=m, optimizer=opt, loss_fun=nll_loss,
-                          config={'batch_size': 128,
-                                  'epochs': 2,
-                                  'shuffle': False,
-                                  'save_path': cache_path})
+    train_dataset, eval_dataset = mnist_dataset.scaled_split(0.7)
+    train_dataloader = DataLoader(train_dataset, 128, shuffle=False)
+    eval_dataloader = DataLoader(eval_dataset, 128, shuffle=False)
+    trainer = Trainer(model=m, optimizer=opt, loss_fun=nll_loss,
+                      config={'batch_size': 128,
+                              'epochs': 20,
+                              'shuffle': False,
+                              'save_path': cache_path})
 
-        trainer.train(train_dataset, eval_dataset)
+    trainer.train(train_dataloader, eval_dataloader)
     # trainer.load_model('./tmp/mnist_bst.pkl')
     # trainer.train(train_dataset, eval_dataset)
-    evaluate(trainer.m, eval_dataset)
+    evaluate(m, eval_dataset)

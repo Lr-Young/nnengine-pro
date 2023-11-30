@@ -30,9 +30,9 @@ class Trainer(object):
         self.shuffle = config['shuffle']
         self.save_path = config['save_path']
 
-    def train(self, train_dataset, eval_dataset):
-        train_dataloader = DataLoader(train_dataset, self.batch_size, shuffle=self.shuffle)
-        eval_dataloader = DataLoader(eval_dataset, self.batch_size, shuffle=self.shuffle)
+    def train(self, train_dataloader, eval_dataloader):
+        # train_dataloader = DataLoader(train_dataset, self.batch_size, shuffle=self.shuffle)
+        # eval_dataloader = DataLoader(eval_dataset, self.batch_size, shuffle=self.shuffle)
 
         min_eval_loss, best_epoch = float('inf'), 0
         for epoch_idx in range(self.epochs):
@@ -65,11 +65,11 @@ class Trainer(object):
             batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar)
         return np.mean(losses)
 
-    #@profile()
+    @profile()
     def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar):
         batch_idx += 1
         y_truth = Tensor(batch_y, autograd=False)
-        y_pred = self.m(Tensor(batch_x, autograd=False))
+        y_pred = self.m(self._get_batch_x_tensor(batch_x))
         loss: Tensor = self.lf(y_pred, y_truth)
         loss.backward()
         self.opt.step()
@@ -78,7 +78,7 @@ class Trainer(object):
         bar.set_description("Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
                             'Training loss: {},'.format(np.mean(losses)))
         TcGraph.Clear()
-        clear_non_parameter_tensor(loss)
+        # clear_non_parameter_tensor(loss)
         gc.collect()
         return batch_idx
 
@@ -87,15 +87,25 @@ class Trainer(object):
         losses = []
         for batch_x, batch_y in eval_dataloader:
             y_truth = Tensor(batch_y, autograd=False)
-            y_pred = self.m(Tensor(batch_x, autograd=False))
+            y_pred = self.m(self._get_batch_x_tensor(batch_x))
             loss: Tensor = self.lf(y_pred, y_truth)
             losses.append(loss.data)
             TcGraph.Clear()
-            clear_non_parameter_tensor(loss)
+            # clear_non_parameter_tensor(loss)
             gc.collect()
         logging.info("Validation loss: {}".format(np.mean(losses)), )
 
         return np.mean(losses)
+
+    def _get_batch_x_tensor(self, batch_x):
+        if type(batch_x) is tuple:
+            batch_x = list(batch_x)
+            batch_x_tensor = []
+            for x in batch_x:
+                batch_x_tensor.append(Tensor(x, autograd=False))
+            return tuple(batch_x_tensor)
+        else:
+            return Tensor(batch_x, autograd=False)
 
     def load_model(self, cache_name):
         [self.m, self.opt, self.sche] = pickle.load(open(cache_name, 'rb'))

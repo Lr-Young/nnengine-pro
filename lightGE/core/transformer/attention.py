@@ -2,65 +2,62 @@ import math
 from typing import Tuple
 from lightGE.core.nn import Model
 from lightGE.core.nn import Linear
-from lightGE.core.tensor import Tensor, contact
+from lightGE.core.tensor import Tensor, concat
 import numpy as np
 
 
-class Self_Attention(Model):
+class SelfAttention(Model):
     def __init__(self, n_inputs, n_outputs, mask=False):
         """
         :param n_inputs:                单词嵌入式向量 Embedding的长度
-        :param n_outputs:               self-attention输出的向量的长度
         :param mask:                    是否要进行mask操作（Encoder不需要 Decoder需要）
         """
-        super(Self_Attention, self).__init__()
+        super(SelfAttention, self).__init__()
         self.n_inputs = n_inputs
         self.n_outputs = n_outputs
         self.mask = mask
-        Wq = np.random.randn(n_inputs, n_outputs)
-        Wk = np.random.randn(n_inputs, n_outputs)
-        Wv = np.random.randn(n_inputs, n_outputs)
-        self.Wq = Tensor(Wq, autograd=True)
-        self.Wk = Tensor(Wk, autograd=True)
-        self.Wv = Tensor(Wv, autograd=True)
+        wq = np.random.randn(n_inputs, n_outputs)
+        wk = np.random.randn(n_inputs, n_outputs)
+        wv = np.random.randn(n_inputs, n_outputs)
+        self.Wq = Tensor(wq, autograd=True)
+        self.Wk = Tensor(wk, autograd=True)
+        self.Wv = Tensor(wv, autograd=True)
 
     def forward(self, inputs: Tuple[Tensor]):
-        Q: Tensor = inputs[0].mm(self.Wq)
+        q: Tensor = inputs[0].mm(self.Wq)
         if len(inputs) == 1:
-            K: Tensor = inputs[0].mm(self.Wk)
-            V: Tensor = inputs[0].mm(self.Wv)
+            k: Tensor = inputs[0].mm(self.Wk)
+            v: Tensor = inputs[0].mm(self.Wv)
         else:
-            K: Tensor = inputs[1].mm(self.Wk)
-            V: Tensor = inputs[1].mm(self.Wv)
+            k: Tensor = inputs[1].mm(self.Wk)
+            v: Tensor = inputs[1].mm(self.Wv)
 
-        attention: Tensor = Q.bmm(K.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
+        attention: Tensor = q.bmm(k.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
         if self.mask:
             attention = attention + maskMat(attention.shape)
         soft_attention: Tensor = attention.softmax()
-        return soft_attention.bmm(V)
+        return soft_attention.bmm(v)
 
 
-class Multi_Attention(Model):
-    def __init__(self, n_heads, hidden_attention, n_inputs, mask=False):
+class MultiAttention(Model):
+    def __init__(self, n_heads, n_inputs, mask=False):
         """
         :param n_heads:                 Multi Attention中header的个数
-        :param hidden_attention:        self-attention输出的向量的长度
         :param n_inputs:                单词嵌入式向量 Embedding的长度
         :param mask:                    是否要进行mask操作（Encoder不需要 Decoder需要）
         """
-        super(Multi_Attention, self).__init__()
+        super(MultiAttention, self).__init__()
         self.n_heads = n_heads
-        self.hidden_attention = hidden_attention
         self.n_inputs = n_inputs
         self.n_outputs = n_inputs
         self.self_attention = []
         self.mask = mask
         for i in range(n_heads):
-            self.self_attention.append(Self_Attention(self.n_inputs, self.hidden_attention, self.mask))
-        self.linear = Linear(self.n_heads * self.hidden_attention, self.n_outputs)
+            self.self_attention.append(SelfAttention(self.n_inputs, int(self.n_inputs / self.n_heads), self.mask))
+        self.linear = Linear(self.n_inputs, self.n_outputs)
 
     def forward(self, inputs: Tuple[Tensor]):
-        con = contact([self.self_attention[i](inputs) for i in range(self.n_heads)], axis=-1)
+        con = concat([self.self_attention[i](inputs) for i in range(self.n_heads)], axis=-1)
         return self.linear(con)
 
 

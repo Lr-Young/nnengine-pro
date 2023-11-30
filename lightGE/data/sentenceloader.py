@@ -1,0 +1,88 @@
+import numpy as np
+from gensim.models import word2vec
+from lightGE.data.segmentation.segmentation import segment_bpe, segment_jieba, segment_whitespace
+
+import pickle
+
+
+class SentenceLoader(object):
+    def __init__(self, batch_size=10, word_vector_size=512):
+        self.word_vector_size = word_vector_size
+        self.src_word2vec: word2vec.Word2Vec = word2vec.Word2Vec(vector_size=self.word_vector_size, min_count=1)
+        self.tgt_word2vec: word2vec.Word2Vec = word2vec.Word2Vec(vector_size=self.word_vector_size, min_count=1)
+        self.src_segmented_path: str = ""
+        self.tgt_segmented_path: str = ""
+        self.src_max_sentence_len: int = 0
+        self.tgt_max_sentence_len: int = 0
+        self.max_sentence_len: int = 0
+        self.batch_size = batch_size
+        self.sentence_num: int = 0
+
+    def load_sentences(self, source_path: str, target_path: str):
+
+        self.src_segmented_path, self.src_max_sentence_len, self.sentence_num = segment_whitespace(source_path)
+        self.tgt_segmented_path, self.tgt_max_sentence_len = segment_jieba(target_path)
+
+        self.max_sentence_len = max(self.src_max_sentence_len, self.tgt_max_sentence_len)
+
+        src_sentences = FileSentence(self.src_segmented_path)
+        self.src_word2vec.build_vocab(src_sentences)
+        self.src_word2vec.train(src_sentences, total_examples=self.src_word2vec.corpus_count,
+                                epochs=self.src_word2vec.epochs)
+
+        tgt_sentences = FileSentence(self.tgt_segmented_path)
+        self.tgt_word2vec.build_vocab(tgt_sentences)
+        self.tgt_word2vec.train(tgt_sentences, total_examples=self.tgt_word2vec.corpus_count,
+                                epochs=self.tgt_word2vec.epochs)
+
+        pickle.dump(self, open(source_path + ".sentenceloader", "wb"))
+
+    def __iter__(self) -> [np.array, np.array]:
+        src_file = open(self.src_segmented_path, "r", encoding="utf-8")
+        tgt_file = open(self.tgt_segmented_path, "r", encoding="utf-8")
+        src_batch, tgt_batch, tgt_label_batch = [], [], []
+        count = 0
+        for src_line, tgt_line in zip(src_file, tgt_file):
+            src_matrix, tgt_matrix, tgt_label_vector = [], [], []
+
+            for src_word in src_line.strip().split():
+                src_matrix.append(self.src_word2vec.wv[src_word])
+            padding_len = self.max_sentence_len - len(src_matrix)
+            for _ in range(padding_len):
+                src_matrix.append([0] * self.word_vector_size)
+
+            for tgt_word in tgt_line.strip().split():
+                tgt_matrix.append(self.tgt_word2vec.wv[tgt_word])
+                label = [0] * len(self.tgt_word2vec.wv.key_to_index)
+                label[self.tgt_word2vec.wv.key_to_index[tgt_word]] = 1
+                tgt_label_vector.append(label)
+            padding_len = self.max_sentence_len - len(tgt_matrix)
+            for _ in range(padding_len):
+                tgt_matrix.append([0] * self.word_vector_size)
+                tgt_label_vector.append([0] * len(self.tgt_word2vec.wv.key_to_index))
+
+            src_batch.append(src_matrix)
+            tgt_batch.append(tgt_matrix)
+            tgt_label_batch.append(tgt_label_vector)
+            count += 1
+            if count == self.batch_size:
+                yield tuple((np.array(src_batch), np.array(tgt_batch))), np.array(tgt_label_batch)
+                src_batch.clear()
+                tgt_batch.clear()
+                tgt_label_batch.clear()
+                count = 0
+
+        src_file.close()
+        tgt_file.close()
+
+    def __len__(self):
+        return int(self.sentence_num / self.batch_size)
+
+
+class FileSentence:
+    def __init__(self, file_path: str):
+        self.file_path = file_path
+
+    def __iter__(self):
+        for line in open(self.file_path, "r", encoding="utf-8"):
+            yield line.strip().split()
