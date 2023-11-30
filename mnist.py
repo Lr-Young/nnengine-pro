@@ -9,8 +9,6 @@ from lightGE.data import DataLoader
 from lightGE.core.mnist import MNIST
 from lightGE.data.mnist import MnistDataset
 
-from lightGE.utils.predictor import Predictor
-
 
 def evaluate(model, dataset):
     model.eval()
@@ -32,9 +30,6 @@ if __name__ == '__main__':
     mnist_dataset = MnistDataset()
     mnist_dataset.load_data('./res/mnist/')
 
-    predictor = Predictor()
-    predictor.load_model("tmp/mnist.pkl")
-    # m = predictor.model
     m = MNIST()
     opt = SGD(parameters=m.parameters(), lr=0.01)
 

@@ -36,3 +36,23 @@ def multi_classification_cross_entropy_loss(pred: Tensor, target: Tensor) -> Ten
     :return:           (1) 1 dimensions
     """
     return (-target * pred.log()).mean(-2).sum(None)
+
+
+class LossFuncFactory:
+    def __init__(self):
+        pass
+
+    def generate(self, name):
+        # 'mseLoss', 'crossEntropyLoss', 'huberLoss', 'nll_loss')
+        if name == 'mseLoss':
+            return mseLoss
+        elif name == 'maeLoss':
+            return maeLoss
+        elif name == 'crossEntropyLoss':
+            return crossEntropyLoss
+        elif name == 'huberLoss':
+            return huberLoss
+        elif name == 'nll_loss':
+            return nll_loss
+        elif name == 'multi_classification_cross_entropy_loss':
+            return multi_classification_cross_entropy_loss

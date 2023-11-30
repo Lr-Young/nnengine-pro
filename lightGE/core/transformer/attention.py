@@ -10,6 +10,7 @@ class SelfAttention(Model):
     def __init__(self, n_inputs, n_outputs, mask=False):
         """
         :param n_inputs:                单词嵌入式向量 Embedding的长度
+        :param n_outputs:               self-attention输出的向量的长度
         :param mask:                    是否要进行mask操作（Encoder不需要 Decoder需要）
         """
         super(SelfAttention, self).__init__()
@@ -35,6 +36,7 @@ class SelfAttention(Model):
         attention: Tensor = q.bmm(k.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
         if self.mask:
             attention = attention + maskMat(attention.shape)
+        attention = lenMask(attention.shape, masks) + attention
         soft_attention: Tensor = attention.softmax()
         return soft_attention.bmm(v)
 
@@ -66,9 +68,20 @@ def maskMat(shape) -> Tensor:
                   autograd=False)
 
 
+def lenMask(shape, masks: Tuple[list]):
+    mask_i = masks[0]
+    if len(masks) == 1:
+        mask_j = mask_i
+    else:
+        mask_j = masks[1]
+
+    return Tensor(np.array([[[-1e9 if j >= mask_j[b_index] or i >= mask_i[b_index] else 0 for j in range(shape[2])] for i in range(shape[1])] for b_index in range(shape[0])]))
+
 # s = Self_Attention(4, 5)
 #
 # ## s = Multi_Attention(3, 5, 4, mask=True)
 # X = Tensor(np.array(np.random.randn(5, 4)))
 # y = s((X,))
 # print(y.shape)
+
+

@@ -4,6 +4,7 @@ import sys
 import psutil
 from tqdm import tqdm
 import numpy as np
+import streamlit as st
 
 from lightGE.data import DataLoader
 from memory_profiler import profile
@@ -18,17 +19,20 @@ logging.basicConfig(level=logging.INFO)
 
 class Trainer(object):
 
-    def __init__(self, model, optimizer, loss_fun, config, schedule=None):
-        self.m = model
-        self.opt = optimizer
-        self.sche = schedule
-        self.lf = loss_fun
-        self.arr_train_loss = []
-        self.arr_eval_loss = []
-        self.epochs = config['epochs']
-        self.batch_size = config['batch_size']
-        self.shuffle = config['shuffle']
-        self.save_path = config['save_path']
+    def __init__(self, model=None, optimizer=None, loss_fun=None, config=None, schedule=None, load_path=None):
+        if load_path is not None:
+            self.load_model(load_path)
+        else:
+            self.m = model
+            self.opt = optimizer
+            self.sche = schedule
+            self.lf = loss_fun
+            self.arr_train_loss = []
+            self.arr_eval_loss = []
+            self.epochs = config['epochs']
+            self.batch_size = config['batch_size']
+            self.shuffle = config['shuffle']
+            self.save_path = config['save_path']
 
     def train(self, train_dataloader, eval_dataloader):
         # train_dataloader = DataLoader(train_dataset, self.batch_size, shuffle=self.shuffle)
@@ -36,6 +40,7 @@ class Trainer(object):
 
         min_eval_loss, best_epoch = float('inf'), 0
         for epoch_idx in range(self.epochs):
+            st.write(f"Epoch: {epoch_idx}")
             train_loss = self._train_epoch(train_dataloader)
             eval_loss = self._eval_epoch(eval_dataloader)
             self.arr_train_loss.append(train_loss)
@@ -60,12 +65,13 @@ class Trainer(object):
 
         bar = tqdm(train_dataloader)
         batch_idx = 0
-
+        process_bar = st.progress(0, text="Batch")
         for batch_x, batch_y in bar:
+            process_bar.progress(int (100 * batch_idx / train_dataloader.batch_num))
             batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar)
         return np.mean(losses)
 
-    @profile()
+    # @profile()
     def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar):
         batch_idx += 1
         y_truth = Tensor(batch_y, autograd=False)
