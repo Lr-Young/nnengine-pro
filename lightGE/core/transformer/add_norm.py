@@ -5,20 +5,18 @@ import numpy as np
 
 
 class AddNorm(Model):
-    def __init__(self, batch, sentence_len, n_inputs):
+    def __init__(self, sentence_len, n_inputs):
         """
-        :param batch:                   batch个数
         :param sentence_len:            句子的长度（一个句子的单词数）
         :param n_inputs:                单词嵌入式向量 Embedding的长度
         """
         super(AddNorm, self).__init__()
         self.n_inputs = n_inputs
-        self.batch = batch
         self.sentence_len = sentence_len
         self.n_inputs = n_inputs
-        self.gamma = Tensor(np.array(np.ones((self.batch, self.sentence_len, self.n_inputs))), autograd=True)
-        self.beta = Tensor(np.array(np.zeros((self.batch, self.sentence_len, self.n_inputs))), autograd=True)
-        self.eps = Tensor(np.array(np.zeros((self.batch, self.sentence_len, self.n_inputs))) + 1e-3, autograd=False)
+        self.gamma = Tensor(np.array(np.ones((1, self.sentence_len, self.n_inputs))), autograd=True)
+        self.beta = Tensor(np.array(np.zeros((1, self.sentence_len, self.n_inputs))), autograd=True)
+        self.eps = Tensor(np.array(np.zeros((1, self.sentence_len, self.n_inputs))) + 1e-3, autograd=False)
 
     def forward(self, inputs: Tuple[Tensor]):
         inputs = inputs[0] + inputs[1]

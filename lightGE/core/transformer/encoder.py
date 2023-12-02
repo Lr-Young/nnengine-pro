@@ -16,9 +16,9 @@ class EncoderBlock(Model):
         """
         super(EncoderBlock, self).__init__()
         self.multi_attention = MultiAttention(n_heads, n_inputs, False)
-        self.add_norm1 = AddNorm(batch, sentence_len, n_inputs)
+        self.add_norm1 = AddNorm(sentence_len, n_inputs)
         self.feedforward = FeedForward(n_inputs, hidden_feedforward)
-        self.add_norm2 = AddNorm(batch, sentence_len, n_inputs)
+        self.add_norm2 = AddNorm(sentence_len, n_inputs)
 
     def forward(self, inputs: Tensor, input_lens) -> Tensor:
         multi_out = self.multi_attention((inputs,), (input_lens,))

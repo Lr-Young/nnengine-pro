@@ -6,10 +6,6 @@ from lightGE.utils.optimizer import SGD
 from lightGE.utils.trainer import Trainer
 from lightGE.utils.loss import multi_classification_cross_entropy_loss
 
-def predict(english):
-    st = "[START] " + english + " [END]"
-
-
 
 if __name__ == "__main__":
     word_vector_size = 512

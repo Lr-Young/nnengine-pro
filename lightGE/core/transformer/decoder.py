@@ -17,11 +17,11 @@ class DecoderBlock(Model):
         """
         super(DecoderBlock, self).__init__()
         self.mask_multi_attention = MultiAttention(n_heads, n_inputs, True)
-        self.add_norm1 = AddNorm(batch, sentence_len, n_inputs)
+        self.add_norm1 = AddNorm(sentence_len, n_inputs)
         self.multi_attention = MultiAttention(n_heads, n_inputs, False)
-        self.add_norm2 = AddNorm(batch, sentence_len, n_inputs)
+        self.add_norm2 = AddNorm(sentence_len, n_inputs)
         self.feed_forward = FeedForward(n_inputs, hidden_feedforward)
-        self.add_norm3 = AddNorm(batch, sentence_len, n_inputs)
+        self.add_norm3 = AddNorm(sentence_len, n_inputs)
 
     def forward(self, inputs: Tuple[Tensor], input_lens, output_lens) -> Tensor:
         mask_multi_out1 = self.mask_multi_attention((inputs[0],), (output_lens,))

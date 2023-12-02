@@ -1,3 +1,6 @@
+import pickle
+import sys
+
 from lightGE.core.transformer.embedding import PositionalEmbedding
 from lightGE.core.transformer.encoder import Encoder
 from lightGE.core.transformer.decoder import Decoder
@@ -6,8 +9,11 @@ from lightGE.core.tensor import Tensor
 from lightGE.core.nn import Linear
 import numpy as np
 
-
 # Transformer模型
+from lightGE.data.segmentation.segmentation import add_start_end_token
+from lightGE.data.sentenceloader import SentenceLoader
+
+
 class Transformer(Model):
     def __init__(self, encoder_block=6, decoder_block=6, batch=8, sentence_len=5, n_inputs=512, n_heads=2,
                  hidden_feedforward=2048, vocab_len=1000):
@@ -29,9 +35,9 @@ class Transformer(Model):
                                n_heads=n_heads, hidden_feedforward=hidden_feedforward)
         self.linear = Linear(n_inputs, vocab_len)
 
-    def forward(self, *inputs, **kwargs) -> Tensor:
-        src_batch = inputs[0][0]
-        tgt_batch = inputs[0][1]
+    def forward(self, inputs, **kwargs) -> Tensor:
+        src_batch = inputs[0]
+        tgt_batch = inputs[1]
         src_batch_len = kwargs["lens"][0]
         tgt_batch_len = kwargs["lens"][1]
         src_batch = src_batch + self.positionalEmbedding.forward(None)
@@ -41,8 +47,55 @@ class Transformer(Model):
         x: Tensor = self.linear(x)
         return x.softmax()
 
+    def predict(self, inputs, **kwargs) -> list:
+        """
+        :param inputs: [sentence_len, n_inputs]
+        :param kwargs: {"len": src_len}
+        :return:
+        """
+        sentence_loader = kwargs["sentence_loader"]
+        start_embedding = sentence_loader.tgt_word2vec.wv["[START]"]
+
+        next_token = ""
+        src = inputs
+        src_len = [kwargs["len"]]
+
+        tgt_array = np.array([[start_embedding]])
+        tgt_array = np.pad(tgt_array, ((0, 0), (0, sentence_loader.max_sentence_len - len(tgt_array[0])), (0, 0)), mode='constant')
+        tgt = Tensor(tgt_array, autograd=False)
+        tgt_len = [1]
+        src = src + self.positionalEmbedding.forward(None)
+        encoders_output = self.encoder(src, src_len)
+
+        while next_token != "[END]" and tgt_len[0] < sentence_loader.max_sentence_len:
+            x = self.decoder(encoders_output, tgt, src_len, tgt_len)
+            x: Tensor = self.linear(x)
+            next_token = sentence_loader.tgt_word2vec.wv.index_to_key[np.argmax(x.softmax().data[0][tgt_len[0]])]
+            tgt.data[0][tgt_len[0]] = sentence_loader.tgt_word2vec.wv[next_token]
+            tgt_len[0] += 1
+            print(next_token + " ", end="")
+
+
+def predict(english, sentence_loader_path, model_path):
+    with open(sentence_loader_path, 'rb') as f:
+        sentence_loader: SentenceLoader = pickle.load(f)
+    [m, opt, sche] = pickle.load(open(model_path, 'rb'))
+    tokens = add_start_end_token(english).strip().split()
+    src_len = len(tokens)
+    src = Tensor(np.array([[sentence_loader.src_word2vec.wv[tokens[i]].tolist()
+                            if i < src_len
+                            else [0 for _ in range(sentence_loader.word_vector_size)]] for i in
+                           range(sentence_loader.max_sentence_len)]
+                          ).reshape(1, sentence_loader.max_sentence_len, -1), autograd=False)
+    m.predict(src, len=src_len, sentence_loader=sentence_loader)
+    return
+
 
 if __name__ == '__main__':
+    english = input()
+    predict(english, "../../../res/simple_translation/simple_translation_en.txt.sentenceloader",
+            "../../../tmp/translation_model.pkl")
+    sys.exit(0)
     batch = 10
     sentence_len = 10
     n_inputs = 20
