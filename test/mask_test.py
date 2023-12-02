@@ -6,6 +6,7 @@ import numpy as np
 import argparse
 
 if __name__ == '__main__':
+    # --multi 设为N，直接运行，输出True即证明mask正确
     parser = argparse.ArgumentParser()
     parser.add_argument('--multi', type=str, default='Y')
     parser.add_argument('--id', type=int, default=1)

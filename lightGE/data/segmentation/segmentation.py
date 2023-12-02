@@ -48,10 +48,11 @@ def segment_whitespace(file_path: str) -> [str, int, int]:
 
     for line in file:
         sentence_num += 1
+        line = add_start_end_token(line)
         max_sentence_len = max(max_sentence_len, len(line.split()))
         segmented_file.write(line)
 
-    return segmented_path, max_sentence_len, sentence_num
+    return segmented_path, max_sentence_len-1, sentence_num
 
 
 def segment_jieba(file_path: str) -> [str, int]:

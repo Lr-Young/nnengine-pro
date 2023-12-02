@@ -19,7 +19,8 @@ logging.basicConfig(level=logging.INFO)
 
 class Trainer(object):
 
-    def __init__(self, model=None, optimizer=None, loss_fun=None, config=None, schedule=None, load_path=None):
+    def __init__(self, model=None, optimizer=None, loss_fun=None, config=None, schedule=None, load_path=None,
+                 transformer=False):
         if load_path is not None:
             self.load_model(load_path)
         else:
@@ -33,6 +34,7 @@ class Trainer(object):
             self.batch_size = config['batch_size']
             self.shuffle = config['shuffle']
             self.save_path = config['save_path']
+            self.transformer = transformer
 
     def train(self, train_dataloader, eval_dataloader):
         # train_dataloader = DataLoader(train_dataset, self.batch_size, shuffle=self.shuffle)
@@ -67,7 +69,7 @@ class Trainer(object):
         batch_idx = 0
         process_bar = st.progress(0, text="Batch")
         for batch_x, batch_y in bar:
-            process_bar.progress(int (100 * batch_idx / train_dataloader.batch_num))
+            # process_bar.progress(int (100 * batch_idx / train_dataloader.batch_num))
             batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar)
         return np.mean(losses)
 
@@ -75,7 +77,10 @@ class Trainer(object):
     def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar):
         batch_idx += 1
         y_truth = Tensor(batch_y, autograd=False)
-        y_pred = self.m(self._get_batch_x_tensor(batch_x))
+        if self.transformer is True:
+            y_pred = self.m(self._get_batch_x_tensor(batch_x[0]), lens=batch_x[1])
+        else:
+            y_pred = self.m(self._get_batch_x_tensor(batch_x))
         loss: Tensor = self.lf(y_pred, y_truth)
         loss.backward()
         self.opt.step()
@@ -93,7 +98,10 @@ class Trainer(object):
         losses = []
         for batch_x, batch_y in eval_dataloader:
             y_truth = Tensor(batch_y, autograd=False)
-            y_pred = self.m(self._get_batch_x_tensor(batch_x))
+            if self.transformer is True:
+                y_pred = self.m(self._get_batch_x_tensor(batch_x[0]), lens=batch_x[1])
+            else:
+                y_pred = self.m(self._get_batch_x_tensor(batch_x))
             loss: Tensor = self.lf(y_pred, y_truth)
             losses.append(loss.data)
             TcGraph.Clear()

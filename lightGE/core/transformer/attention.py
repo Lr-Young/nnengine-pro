@@ -24,7 +24,7 @@ class SelfAttention(Model):
         self.Wk = Tensor(wk, autograd=True)
         self.Wv = Tensor(wv, autograd=True)
 
-    def forward(self, inputs: Tuple[Tensor]):
+    def forward(self, inputs: Tuple[Tensor], masks: Tuple[list]):
         q: Tensor = inputs[0].mm(self.Wq)
         if len(inputs) == 1:
             k: Tensor = inputs[0].mm(self.Wk)
@@ -58,8 +58,8 @@ class MultiAttention(Model):
             self.self_attention.append(SelfAttention(self.n_inputs, int(self.n_inputs / self.n_heads), self.mask))
         self.linear = Linear(self.n_inputs, self.n_outputs)
 
-    def forward(self, inputs: Tuple[Tensor]):
-        con = concat([self.self_attention[i](inputs) for i in range(self.n_heads)], axis=-1)
+    def forward(self, inputs: Tuple[Tensor], masks: Tuple[list]):
+        con = concat([self.self_attention[i](inputs, masks) for i in range(self.n_heads)], axis=-1)
         return self.linear(con)
 
 

@@ -10,12 +10,12 @@ class PositionalEmbedding(Model):
         :param sentence_len:            句子的长度（一个句子的单词数）
         """
         super(PositionalEmbedding, self).__init__()
-        self.encoding = np.zeros(sentence_len, embedding_len)
-        pos = np.arange(0, sentence_len)
-        _2i = np.arange(0, embedding_len, step=2)
+        self.encoding = np.zeros((sentence_len, embedding_len))
+        pos = np.array([[i for j in range(int (embedding_len/2))] for i in range(sentence_len)])
+        _2i = np.array([[2*j for j in range(int (embedding_len/2))] for i in range(sentence_len)])
         self.encoding[:, 0::2] = np.sin(pos / (10000 ** (_2i / embedding_len)))
         self.encoding[:, 1::2] = np.cos(pos / (10000 ** (_2i / embedding_len)))
 
     def forward(self, input: Tensor):
-        return self.encoding
+        return Tensor(self.encoding, autograd=False)
 

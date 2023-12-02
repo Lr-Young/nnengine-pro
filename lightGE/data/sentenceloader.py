@@ -41,12 +41,14 @@ class SentenceLoader(object):
         src_file = open(self.src_segmented_path, "r", encoding="utf-8")
         tgt_file = open(self.tgt_segmented_path, "r", encoding="utf-8")
         src_batch, tgt_batch, tgt_label_batch = [], [], []
+        src_batch_len, tgt_batch_len = [], []
         count = 0
         for src_line, tgt_line in zip(src_file, tgt_file):
             src_matrix, tgt_matrix, tgt_label_vector = [], [], []
 
             for src_word in src_line.strip().split():
                 src_matrix.append(self.src_word2vec.wv[src_word])
+            src_batch_len.append(len(src_matrix))
             padding_len = self.max_sentence_len - len(src_matrix)
             for _ in range(padding_len):
                 src_matrix.append([0] * self.word_vector_size)
@@ -56,6 +58,10 @@ class SentenceLoader(object):
                 label = [0] * len(self.tgt_word2vec.wv.key_to_index)
                 label[self.tgt_word2vec.wv.key_to_index[tgt_word]] = 1
                 tgt_label_vector.append(label)
+
+            tgt_matrix = tgt_matrix[:-1]
+            tgt_label_vector = tgt_label_vector[1:]
+            tgt_batch_len.append(len(tgt_matrix))
             padding_len = self.max_sentence_len - len(tgt_matrix)
             for _ in range(padding_len):
                 tgt_matrix.append([0] * self.word_vector_size)
@@ -66,7 +72,8 @@ class SentenceLoader(object):
             tgt_label_batch.append(tgt_label_vector)
             count += 1
             if count == self.batch_size:
-                yield tuple((np.array(src_batch), np.array(tgt_batch))), np.array(tgt_label_batch)
+                yield tuple((tuple((np.array(src_batch), np.array(tgt_batch))),
+                            tuple((np.array(src_batch_len), np.array(tgt_batch_len))))), np.array(tgt_label_batch)
                 src_batch.clear()
                 tgt_batch.clear()
                 tgt_label_batch.clear()

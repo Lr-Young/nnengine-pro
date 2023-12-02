@@ -36,11 +36,11 @@ class Model(object):
 
         return params
 
-    def forward(self, *input):
+    def forward(self, *input, **kwargs):
         raise NotImplementedError
 
     def __call__(self, *args, **kwargs):
-        return self.forward(*args)
+        return self.forward(*args, **kwargs)
 
     def eval(self):
         self.__eval(set())

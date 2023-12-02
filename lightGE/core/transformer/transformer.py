@@ -1,3 +1,4 @@
+from lightGE.core.transformer.embedding import PositionalEmbedding
 from lightGE.core.transformer.encoder import Encoder
 from lightGE.core.transformer.decoder import Decoder
 from lightGE.core.nn import Model
@@ -8,7 +9,7 @@ import numpy as np
 
 # Transformer模型
 class Transformer(Model):
-    def __init__(self, encoder_block=3, decoder_block=3, batch=8, sentence_len=5, n_inputs=512, n_heads=8,
+    def __init__(self, encoder_block=6, decoder_block=6, batch=8, sentence_len=5, n_inputs=512, n_heads=2,
                  hidden_feedforward=2048, vocab_len=1000):
         """
         :param encoder_block:           Encoder模块中Encoder Block的个数
@@ -21,23 +22,28 @@ class Transformer(Model):
         :param vocab_len:                word_vec的单词个数
         """
         super(Transformer, self).__init__()
+        self.positionalEmbedding = PositionalEmbedding(n_inputs, sentence_len)
         self.encoder = Encoder(block_num=encoder_block, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs,
                                n_heads=n_heads, hidden_feedforward=hidden_feedforward)
         self.decoder = Decoder(block_num=decoder_block, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs,
                                n_heads=n_heads, hidden_feedforward=hidden_feedforward)
         self.linear = Linear(n_inputs, vocab_len)
 
-
-    def forward(self, inputs: tuple[Tensor], input_lens, output_lens) -> Tensor:
-        encoders_output = self.encoder(inputs[0], input_lens)
-        x = self.decoder(encoders_output, inputs[1], input_lens, output_lens)
+    def forward(self, *inputs, **kwargs) -> Tensor:
+        src_batch = inputs[0][0]
+        tgt_batch = inputs[0][1]
+        src_batch_len = kwargs["lens"][0]
+        tgt_batch_len = kwargs["lens"][1]
+        src_batch = src_batch + self.positionalEmbedding.forward(None)
+        tgt_batch = tgt_batch + self.positionalEmbedding.forward(None)
+        encoders_output = self.encoder(src_batch, src_batch_len)
+        x = self.decoder(encoders_output, tgt_batch, src_batch_len, tgt_batch_len)
         x: Tensor = self.linear(x)
         return x.softmax()
 
 
-
 if __name__ == '__main__':
-    batch = 5
+    batch = 10
     sentence_len = 10
     n_inputs = 20
     batchInput = Tensor(np.array(np.random.randn(batch, sentence_len, n_inputs)))
@@ -45,5 +51,5 @@ if __name__ == '__main__':
     inputLen = [8, 0, 6, 1, 9]
     outputLen = [1, 2, 3, 4, 5]
     T = Transformer(encoder_block=5, decoder_block=5, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs)
-    y: Tensor = T((batchInput, batchOutput), inputLen, outputLen)
+    y: Tensor = T((batchInput, batchOutput), lens=(inputLen, outputLen))
     print(y.shape)
