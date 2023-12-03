@@ -18,24 +18,28 @@ class SentenceLoader(object):
         self.batch_size = batch_size
         self.sentence_num: int = 0
 
-    def load_sentences(self, source_path: str, target_path: str):
-
+    def load_sentences(self, source_path: str, target_path: str, train_loader=None):
         self.src_segmented_path, self.src_max_sentence_len, self.sentence_num = segment_whitespace(source_path)
         self.tgt_segmented_path, self.tgt_max_sentence_len = segment_jieba(target_path)
+        if train_loader is not None:
+            self.max_sentence_len = train_loader.max_sentence_len
+            self.src_word2vec = train_loader.src_word2vec
+            self.tgt_word2vec = train_loader.tgt_word2vec
 
-        self.max_sentence_len = max(self.src_max_sentence_len, self.tgt_max_sentence_len)
+        else:
+            self.max_sentence_len = max(self.src_max_sentence_len, self.tgt_max_sentence_len)
 
-        src_sentences = FileSentence(self.src_segmented_path)
-        self.src_word2vec.build_vocab(src_sentences)
-        self.src_word2vec.train(src_sentences, total_examples=self.src_word2vec.corpus_count,
-                                epochs=self.src_word2vec.epochs)
+            src_sentences = FileSentence(self.src_segmented_path)
+            self.src_word2vec.build_vocab(src_sentences)
+            self.src_word2vec.train(src_sentences, total_examples=self.src_word2vec.corpus_count,
+                                    epochs=self.src_word2vec.epochs)
 
-        tgt_sentences = FileSentence(self.tgt_segmented_path)
-        self.tgt_word2vec.build_vocab(tgt_sentences)
-        self.tgt_word2vec.train(tgt_sentences, total_examples=self.tgt_word2vec.corpus_count,
-                                epochs=self.tgt_word2vec.epochs)
+            tgt_sentences = FileSentence(self.tgt_segmented_path)
+            self.tgt_word2vec.build_vocab(tgt_sentences)
+            self.tgt_word2vec.train(tgt_sentences, total_examples=self.tgt_word2vec.corpus_count,
+                                    epochs=self.tgt_word2vec.epochs)
 
-        pickle.dump(self, open(source_path + ".sentenceloader", "wb"))
+            pickle.dump(self, open(source_path + ".sentenceloader", "wb"))
 
     def __iter__(self) -> [np.array, np.array]:
         src_file = open(self.src_segmented_path, "r", encoding="utf-8")

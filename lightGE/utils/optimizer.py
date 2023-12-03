@@ -47,7 +47,7 @@ class SGD(Optimizer):
 
 class Adam(Optimizer):
 
-    def __init__(self, parameters, lr=0.001, beta=(0.9, 0.999), eps=1e-8):
+    def __init__(self, parameters, lr=0.001, beta=(0.9, 0.999), eps=1e-8, d_model=512, warmup_step=4000):
         super(Adam, self).__init__(parameters, lr)
         self.beta = beta
         self.eps = eps
@@ -55,6 +55,8 @@ class Adam(Optimizer):
         self.m = list()
         self.v = list()
         self.t = 0
+        self.d_model = d_model
+        self.warmup_step = warmup_step
 
         for p in self.parameters:
             self.m.append(Tensor(np.zeros_like(p.data)))
@@ -63,6 +65,7 @@ class Adam(Optimizer):
     def step(self, zero=True):
 
         self.t += 1
+        self.lr = self.d_model ** (-0.5) * min(self.t ** (-0.5), self.t * self.warmup_step ** (-1.5))
 
         for p, m, v in zip(self.parameters, self.m, self.v):
 

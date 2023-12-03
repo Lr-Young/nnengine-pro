@@ -43,7 +43,8 @@ class Trainer(object):
         min_eval_loss, best_epoch = float('inf'), 0
         for epoch_idx in range(self.epochs):
             st.write(f"Epoch: {epoch_idx}")
-            train_loss = self._train_epoch(train_dataloader)
+            train_loss = self._train_epoch(train_dataloader, epoch_idx)
+            train_loss = 1
             eval_loss = self._eval_epoch(eval_dataloader)
             self.arr_train_loss.append(train_loss)
             self.arr_eval_loss.append(eval_loss)
@@ -61,7 +62,7 @@ class Trainer(object):
 
         return min_eval_loss
 
-    def _train_epoch(self, train_dataloader) -> [float]:
+    def _train_epoch(self, train_dataloader, epoch_idx) -> [float]:
         self.m.train()
         losses = []
 
@@ -70,11 +71,11 @@ class Trainer(object):
         process_bar = st.progress(0, text="Batch")
         for batch_x, batch_y in bar:
             # process_bar.progress(int (100 * batch_idx / train_dataloader.batch_num))
-            batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar)
+            batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar, epoch_idx)
         return np.mean(losses)
 
     # @profile()
-    def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar):
+    def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar, epoch_idx):
         batch_idx += 1
         y_truth = Tensor(batch_y, autograd=False)
         if self.transformer is True:
@@ -86,8 +87,11 @@ class Trainer(object):
         self.opt.step()
         losses.append(loss.data)
 
-        bar.set_description("Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
-                            'Training loss: {},'.format(np.mean(losses)))
+        bar.set_description("Epoch: {} ".format(epoch_idx) +
+                            "Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
+                            'Training loss: {} '.format(np.mean(losses)) +
+                            'lr: {} '.format(self.opt.lr) +
+                            'step: {} '.format(self.opt.t))
         TcGraph.Clear()
         # clear_non_parameter_tensor(loss)
         gc.collect()
@@ -96,7 +100,10 @@ class Trainer(object):
     def _eval_epoch(self, eval_dataloader):
         self.m.eval()
         losses = []
-        for batch_x, batch_y in eval_dataloader:
+        bar = tqdm(eval_dataloader)
+        batch_idx = 0
+        for batch_x, batch_y in bar:
+            batch_idx += 1
             y_truth = Tensor(batch_y, autograd=False)
             if self.transformer is True:
                 y_pred = self.m(self._get_batch_x_tensor(batch_x[0]), lens=batch_x[1])
@@ -104,6 +111,9 @@ class Trainer(object):
                 y_pred = self.m(self._get_batch_x_tensor(batch_x))
             loss: Tensor = self.lf(y_pred, y_truth)
             losses.append(loss.data)
+
+            bar.set_description("Evaluation: Batch: {}/{} ".format(batch_idx, len(eval_dataloader)) +
+                                'loss: {} '.format(np.mean(losses)))
             TcGraph.Clear()
             # clear_non_parameter_tensor(loss)
             gc.collect()

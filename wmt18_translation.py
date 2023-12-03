@@ -2,29 +2,34 @@ import pickle
 
 from lightGE.data.sentenceloader import SentenceLoader
 from lightGE.core.transformer.transformer import Transformer
-from lightGE.utils.optimizer import SGD
+from lightGE.utils.optimizer import Adam
 from lightGE.utils.trainer import Trainer
 from lightGE.utils.loss import multi_classification_cross_entropy_loss
-
 
 if __name__ == "__main__":
     word_vector_size = 512
     n_heads = 8
-    batch = 5
-    sentence_loader = SentenceLoader(batch_size=batch, word_vector_size=word_vector_size)
-    sentence_loader.load_sentences('res/simple_translation/simple_translation_en.txt',
-                                   'res/simple_translation/simple_translation_zh.txt')
+    batch = 1
 
-    model = Transformer(batch=batch, sentence_len=sentence_loader.max_sentence_len, n_inputs=word_vector_size,
-                        n_heads=n_heads, vocab_len=len(sentence_loader.tgt_word2vec.wv.key_to_index))
-    optimizer = SGD(parameters=model.parameters(), lr=0.003)
-    model_save_path = "tmp/translation_model.pkl"
+    train_sentence_loader = SentenceLoader(batch_size=batch, word_vector_size=word_vector_size)
+    train_sentence_loader.load_sentences('res/simple_translation/simple_translation_en.txt',
+                                         'res/simple_translation/simple_translation_zh.txt')
+
+    eval_sentence_loader = SentenceLoader(batch_size=batch, word_vector_size=word_vector_size)
+    eval_sentence_loader.load_sentences('res/simple_translation/val_simple_translation_en.txt',
+                                        'res/simple_translation/val_simple_translation_zh.txt',
+                                        train_loader=train_sentence_loader)
+
+    model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len, n_inputs=word_vector_size,
+                        n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index))
+    optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size, warmup_step=4000)
+    model_save_path = "tmp/translation_simple.pkl"
     trainer = Trainer(model=model, optimizer=optimizer, loss_fun=multi_classification_cross_entropy_loss,
                       transformer=True,
                       config={
                           'batch_size': batch,
-                          'epochs': 20,
+                          'epochs': 100,
                           'shuffle': False,
                           'save_path': model_save_path
                       })
-    trainer.train(sentence_loader, sentence_loader)
+    trainer.train(train_sentence_loader, eval_sentence_loader)
