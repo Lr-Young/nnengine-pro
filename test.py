@@ -1,7 +1,7 @@
 import torch
 
 from lightGE.core.nn import Model, Sequential, Linear, Conv2d
-from lightGE.data import Dataset
+from lightGE.data import Dataset, DataLoader
 from lightGE.utils import mseLoss, maeLoss, crossEntropyLoss
 from lightGE.core.nn import Linear
 from lightGE.utils.scheduler import MultiStepLR, StepLR, Exponential, Cosine
@@ -42,6 +42,8 @@ trainer = Trainer(m, opt, mseLoss, {
 }, sch)
 
 # 计算损失
-loss = trainer.train(train_dataset, test_dataset)
+train_dataloader = DataLoader(train_dataset, trainer.batch_size, shuffle=trainer.shuffle)
+test_dataloader = DataLoader(test_dataset, trainer.batch_size, shuffle=trainer.shuffle)
+loss = trainer.train(train_dataloader, test_dataloader)
 
 print(loss)

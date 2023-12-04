@@ -28,6 +28,7 @@ class Transformer(Model):
         :param vocab_len:                word_vec的单词个数
         """
         super(Transformer, self).__init__()
+        self.model_size = n_inputs
         self.positionalEmbedding = PositionalEmbedding(n_inputs, sentence_len)
         self.encoder = Encoder(block_num=encoder_block, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs,
                                n_heads=n_heads, hidden_feedforward=hidden_feedforward)

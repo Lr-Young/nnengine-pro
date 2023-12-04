@@ -6,6 +6,7 @@ class Optimizer:
     def __init__(self, parameters, lr):
         self.parameters = parameters
         self.lr = lr
+        self.t = 0
 
     def step(self, zero=True):
         raise NotImplemented
@@ -37,6 +38,8 @@ class SGD(Optimizer):
 
     def step(self, zero=True):
 
+        self.t += 1
+
         for p in self.parameters:
 
             p.data -= p.grad * self.lr
@@ -54,7 +57,6 @@ class Adam(Optimizer):
 
         self.m = list()
         self.v = list()
-        self.t = 0
         self.d_model = d_model
         self.warmup_step = warmup_step
 
@@ -94,6 +96,8 @@ class AdaGrad(Optimizer):
 
     def step(self, zero=True):
 
+        self.t += 1
+
         for p, m in zip(self.parameters, self.m):
 
             m.data += p.grad * p.grad
@@ -117,6 +121,8 @@ class RMSprop(Optimizer):
 
     def step(self, zero=True):
 
+        self.t += 1
+
         for p, m in zip(self.parameters, self.m):
 
             m.data = self.beta * m.data + (1 - self.beta) * (p.grad * p.grad)
@@ -138,6 +144,8 @@ class SGDMomentum(Optimizer):
             self.m.append(Tensor(np.zeros_like(p.data)))
 
     def step(self, zero=True):
+
+        self.t += 1
 
         for p, m in zip(self.parameters, self.m):
 

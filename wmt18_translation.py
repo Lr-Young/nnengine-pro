@@ -7,9 +7,9 @@ from lightGE.utils.trainer import Trainer
 from lightGE.utils.loss import multi_classification_cross_entropy_loss
 
 if __name__ == "__main__":
-    word_vector_size = 512
+    word_vector_size = 128
     n_heads = 8
-    batch = 1
+    batch = 10
 
     train_sentence_loader = SentenceLoader(batch_size=batch, word_vector_size=word_vector_size)
     train_sentence_loader.load_sentences('res/simple_translation/simple_translation_en.txt',
@@ -28,8 +28,9 @@ if __name__ == "__main__":
                       transformer=True,
                       config={
                           'batch_size': batch,
-                          'epochs': 100,
+                          'epochs': 1000,
                           'shuffle': False,
                           'save_path': model_save_path
                       })
     trainer.train(train_sentence_loader, eval_sentence_loader)
+    trainer.save_img()

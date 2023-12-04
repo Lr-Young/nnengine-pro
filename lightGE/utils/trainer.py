@@ -5,6 +5,9 @@ import psutil
 from tqdm import tqdm
 import numpy as np
 import streamlit as st
+import matplotlib.pyplot as plt
+import time
+from datetime import datetime
 
 from lightGE.data import DataLoader
 from memory_profiler import profile
@@ -37,14 +40,11 @@ class Trainer(object):
             self.transformer = transformer
 
     def train(self, train_dataloader, eval_dataloader):
-        # train_dataloader = DataLoader(train_dataset, self.batch_size, shuffle=self.shuffle)
-        # eval_dataloader = DataLoader(eval_dataset, self.batch_size, shuffle=self.shuffle)
 
         min_eval_loss, best_epoch = float('inf'), 0
         for epoch_idx in range(self.epochs):
             st.write(f"Epoch: {epoch_idx}")
             train_loss = self._train_epoch(train_dataloader, epoch_idx)
-            train_loss = 1
             eval_loss = self._eval_epoch(eval_dataloader)
             self.arr_train_loss.append(train_loss)
             self.arr_eval_loss.append(eval_loss)
@@ -136,3 +136,16 @@ class Trainer(object):
 
     def save_model(self, cache_name):
         pickle.dump([self.m, self.opt, self.sche], open(cache_name, 'wb'))
+
+    def save_img(self):
+        x = range(self.epochs)
+        plt.title("Train Result")
+        plt.plot(x, self.arr_train_loss, color='red', label='train')
+        plt.plot(x, self.arr_eval_loss, color='blue', label='validation')
+        plt.xticks(range(0, self.epochs, self.epochs // 100))
+        plt.xlabel('epoch')
+        plt.ylabel('loss')
+        plt.legend()
+        name = "tmp/epoch-{}_{}.jpg".format(self.epochs, datetime.fromtimestamp(time.time())).replace(":", "-")
+        plt.savefig(name)
+        plt.show()
