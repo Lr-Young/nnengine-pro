@@ -2,14 +2,14 @@ import pickle
 
 from lightGE.data.sentenceloader import SentenceLoader
 from lightGE.core.transformer.transformer import Transformer
-from lightGE.utils.optimizer import Adam
+from lightGE.utils.optimizer import Adam, SGD
 from lightGE.utils.trainer import Trainer
 from lightGE.utils.loss import multi_classification_cross_entropy_loss
 
 if __name__ == "__main__":
-    word_vector_size = 128
-    n_heads = 8
-    batch = 10
+    word_vector_size = 64
+    n_heads = 2
+    batch = 100
 
     train_sentence_loader = SentenceLoader(batch_size=batch, word_vector_size=word_vector_size)
     train_sentence_loader.load_sentences('res/simple_translation/simple_translation_en.txt',
@@ -21,14 +21,15 @@ if __name__ == "__main__":
                                         train_loader=train_sentence_loader)
 
     model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len, n_inputs=word_vector_size,
-                        n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index))
+                        n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index),
+                        hidden_feedforward=32)
     optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size, warmup_step=4000)
     model_save_path = "tmp/translation_simple.pkl"
     trainer = Trainer(model=model, optimizer=optimizer, loss_fun=multi_classification_cross_entropy_loss,
                       transformer=True,
                       config={
                           'batch_size': batch,
-                          'epochs': 1000,
+                          'epochs': 10000,
                           'shuffle': False,
                           'save_path': model_save_path
                       })

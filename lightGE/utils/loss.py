@@ -35,7 +35,13 @@ def multi_classification_cross_entropy_loss(pred: Tensor, target: Tensor) -> Ten
     :param target:     (..., n, d) at least 2 dimensions
     :return:           (1) 1 dimensions
     """
-    tgt_len = [np.where(np.all(target.data[i] == 0, axis=-1))[0][0] for i in range(target.data.shape[0])]
+    tgt_len = []
+    for i in range(target.data.shape[0]):
+        zero_rows = np.where(np.all(target.data[i] == 0, axis=-1))[0]
+        if zero_rows.size == 0:
+            tgt_len.append(target.data[i].shape[0])
+        else:
+            tgt_len.append(zero_rows[0])
     return (-target * pred.log()).sum((0, 1, 2)) / Tensor(np.array(sum(tgt_len)), autograd=False)
 
 

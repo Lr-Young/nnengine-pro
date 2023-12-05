@@ -142,7 +142,7 @@ class Trainer(object):
         plt.title("Train Result")
         plt.plot(x, self.arr_train_loss, color='red', label='train')
         plt.plot(x, self.arr_eval_loss, color='blue', label='validation')
-        plt.xticks(range(0, self.epochs, self.epochs // 100))
+        plt.xticks(range(0, self.epochs, self.epochs // 10))
         plt.xlabel('epoch')
         plt.ylabel('loss')
         plt.legend()

@@ -52,7 +52,7 @@ def segment_whitespace(file_path: str) -> [str, int, int]:
         max_sentence_len = max(max_sentence_len, len(line.split()))
         segmented_file.write(line)
 
-    return segmented_path, max_sentence_len-1, sentence_num
+    return segmented_path, max_sentence_len, sentence_num
 
 
 def segment_jieba(file_path: str) -> [str, int]:
@@ -63,13 +63,13 @@ def segment_jieba(file_path: str) -> [str, int]:
     segmented_file = open(segmented_path, "w", encoding="utf-8")
     for line in file:
         cut_line = jieba.lcut(line)
-        max_sentence_len = max(max_sentence_len, len(cut_line))
         write_str = add_start_end_token(' '.join(cut_line))
+        max_sentence_len = max(max_sentence_len, len(write_str.split()))
         segmented_file.write(write_str)
 
     file.close()
     segmented_file.close()
-    return segmented_path, max_sentence_len + 2
+    return segmented_path, max_sentence_len - 1
 
 
 def add_start_end_token(sentence: str) -> str:

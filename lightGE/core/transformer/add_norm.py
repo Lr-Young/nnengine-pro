@@ -16,7 +16,7 @@ class AddNorm(Model):
         self.n_inputs = n_inputs
         self.gamma = Tensor(np.array(np.ones((1, self.sentence_len, self.n_inputs))), autograd=True)
         self.beta = Tensor(np.array(np.zeros((1, self.sentence_len, self.n_inputs))), autograd=True)
-        self.eps = Tensor(np.array(np.zeros((1, self.sentence_len, self.n_inputs))) + 1e-3, autograd=False)
+        self.eps = Tensor(np.array(np.zeros((1, self.sentence_len, self.n_inputs))) + 1e-12, autograd=False)
 
     def forward(self, inputs: Tuple[Tensor]):
         inputs = inputs[0] + inputs[1]

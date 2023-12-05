@@ -15,7 +15,7 @@ from lightGE.data.sentenceloader import SentenceLoader
 
 
 class Transformer(Model):
-    def __init__(self, encoder_block=6, decoder_block=6, batch=8, sentence_len=5, n_inputs=512, n_heads=2,
+    def __init__(self, encoder_block=3, decoder_block=3, batch=8, sentence_len=5, n_inputs=512, n_heads=2,
                  hidden_feedforward=2048, vocab_len=1000):
         """
         :param encoder_block:           Encoder模块中Encoder Block的个数
@@ -95,7 +95,7 @@ def predict(english, sentence_loader_path, model_path):
 if __name__ == '__main__':
     english = input()
     predict(english, "../../../res/simple_translation/simple_translation_en.txt.sentenceloader",
-            "../../../tmp/translation_model.pkl")
+            "../../../tmp/translation_simple.pkl")
     sys.exit(0)
     batch = 10
     sentence_len = 10

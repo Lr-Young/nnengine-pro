@@ -1,12 +1,12 @@
 from lightGE.core.tensor import Tensor
-from lightGE.core.nn import Model
+from lightGE.core.nn import Model, Dropout
 from lightGE.core.transformer.attention import MultiAttention
 from lightGE.core.transformer.add_norm import AddNorm
 from lightGE.core.transformer.feed_forward import FeedForward
 
 
 class EncoderBlock(Model):
-    def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_feedforward):
+    def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_feedforward, drop_prob=0):
         """
         :param batch:                   batch个数
         :param sentence_len:            句子的长度（一个句子的单词数）
@@ -17,14 +17,22 @@ class EncoderBlock(Model):
         super(EncoderBlock, self).__init__()
         self.multi_attention = MultiAttention(n_heads, n_inputs, False)
         self.add_norm1 = AddNorm(sentence_len, n_inputs)
+        self.dropout1 = Dropout(drop_prob)
+
         self.feedforward = FeedForward(n_inputs, hidden_feedforward)
         self.add_norm2 = AddNorm(sentence_len, n_inputs)
+        self.dropout2 = Dropout(drop_prob)
 
     def forward(self, inputs: Tensor, input_lens) -> Tensor:
         multi_out = self.multi_attention((inputs,), (input_lens,))
-        add1_out = self.add_norm1((inputs, multi_out))
+
+        dropout1 = self.dropout1(multi_out)
+        add1_out = self.add_norm1((inputs, dropout1))
+
         feed_out = self.feedforward(add1_out)
-        return self.add_norm2((add1_out, feed_out))
+
+        dropout2 = self.dropout2(feed_out)
+        return self.add_norm2((add1_out, dropout2))
 
 
 class Encoder(Model):

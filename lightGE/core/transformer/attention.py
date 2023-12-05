@@ -17,21 +17,18 @@ class SelfAttention(Model):
         self.n_inputs = n_inputs
         self.n_outputs = n_outputs
         self.mask = mask
-        wq = np.random.randn(n_inputs, n_outputs)
-        wk = np.random.randn(n_inputs, n_outputs)
-        wv = np.random.randn(n_inputs, n_outputs)
-        self.Wq = Tensor(wq, autograd=True)
-        self.Wk = Tensor(wk, autograd=True)
-        self.Wv = Tensor(wv, autograd=True)
+        self.Wq = Linear(n_inputs, n_outputs)
+        self.Wk = Linear(n_inputs, n_outputs)
+        self.Wv = Linear(n_inputs, n_outputs)
 
     def forward(self, inputs: Tuple[Tensor], masks: Tuple[list]):
-        q: Tensor = inputs[0].mm(self.Wq)
+        q: Tensor = self.Wq(inputs[0])
         if len(inputs) == 1:
-            k: Tensor = inputs[0].mm(self.Wk)
-            v: Tensor = inputs[0].mm(self.Wv)
+            k: Tensor = self.Wk(inputs[0])
+            v: Tensor = self.Wv(inputs[0])
         else:
-            k: Tensor = inputs[1].mm(self.Wk)
-            v: Tensor = inputs[1].mm(self.Wv)
+            k: Tensor = self.Wk(inputs[1])
+            v: Tensor = self.Wv(inputs[1])
 
         attention: Tensor = q.bmm(k.transpose((0, 2, 1))) / Tensor(np.array([math.sqrt(self.n_outputs)]))
         if self.mask:
