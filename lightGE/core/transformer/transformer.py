@@ -71,7 +71,7 @@ class Transformer(Model):
         while next_token != "[END]" and tgt_len[0] < sentence_loader.max_sentence_len:
             x = self.decoder(encoders_output, tgt, src_len, tgt_len)
             x: Tensor = self.linear(x)
-            next_token = sentence_loader.tgt_word2vec.wv.index_to_key[np.argmax(x.softmax().data[0][tgt_len[0]])]
+            next_token = sentence_loader.tgt_word2vec.wv.index_to_key[np.argmax(x.softmax().data[0][tgt_len[0] - 1])]
             tgt.data[0][tgt_len[0]] = sentence_loader.tgt_word2vec.wv[next_token]
             tgt_len[0] += 1
             print(next_token + " ", end="")

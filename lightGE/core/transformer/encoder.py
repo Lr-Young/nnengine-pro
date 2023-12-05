@@ -1,12 +1,12 @@
 from lightGE.core.tensor import Tensor
-from lightGE.core.nn import Model, Dropout
+from lightGE.core.nn import Model, Dropout, Sequential
 from lightGE.core.transformer.attention import MultiAttention
 from lightGE.core.transformer.add_norm import AddNorm
 from lightGE.core.transformer.feed_forward import FeedForward
 
 
 class EncoderBlock(Model):
-    def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_feedforward, drop_prob=0):
+    def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_feedforward, ndrop_prob=0.9):
         """
         :param batch:                   batch个数
         :param sentence_len:            句子的长度（一个句子的单词数）
@@ -17,11 +17,11 @@ class EncoderBlock(Model):
         super(EncoderBlock, self).__init__()
         self.multi_attention = MultiAttention(n_heads, n_inputs, False)
         self.add_norm1 = AddNorm(sentence_len, n_inputs)
-        self.dropout1 = Dropout(drop_prob)
+        self.dropout1 = Dropout(ndrop_prob)
 
         self.feedforward = FeedForward(n_inputs, hidden_feedforward)
         self.add_norm2 = AddNorm(sentence_len, n_inputs)
-        self.dropout2 = Dropout(drop_prob)
+        self.dropout2 = Dropout(ndrop_prob)
 
     def forward(self, inputs: Tensor, input_lens) -> Tensor:
         multi_out = self.multi_attention((inputs,), (input_lens,))
@@ -38,11 +38,10 @@ class EncoderBlock(Model):
 class Encoder(Model):
     def __init__(self, block_num, batch, sentence_len, n_inputs, n_heads, hidden_feedforward):
         super(Encoder, self).__init__()
-        self.blocks = [EncoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_feedforward) for _
-                       in range(block_num)]
+        self.blocks = Sequential([EncoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_feedforward) for _ in range(block_num)])
 
     def forward(self, inputs: Tensor, input_lens) -> Tensor:
         x = inputs
-        for block in self.blocks:
+        for block in self.blocks.sub_models.values():
             x = block(x, input_lens)
         return x
