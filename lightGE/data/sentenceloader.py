@@ -6,44 +6,40 @@ import pickle
 
 
 class SentenceLoader(object):
-    def __init__(self, batch_size=10, word_vector_size=512):
+    def __init__(self, word_vector_size=512):
+        self.batch_size = None
         self.word_vector_size = word_vector_size
         self.src_word2vec: word2vec.Word2Vec = word2vec.Word2Vec(vector_size=self.word_vector_size, min_count=1)
         self.tgt_word2vec: word2vec.Word2Vec = word2vec.Word2Vec(vector_size=self.word_vector_size, min_count=1)
-        self.src_segmented_path: str = ""
-        self.tgt_segmented_path: str = ""
+        self.src_segmented_paths: list[str] = []
+        self.tgt_segmented_paths: list[str] = []
+        self.sentence_nums: list[str] = []
         self.src_max_sentence_len: int = 0
         self.tgt_max_sentence_len: int = 0
         self.max_sentence_len: int = 0
-        self.batch_size = batch_size
-        self.sentence_num: int = 0
 
-    def load_sentences(self, source_path: str, target_path: str, train_loader=None):
-        self.src_segmented_path, self.src_max_sentence_len, self.sentence_num = segment_whitespace(source_path)
-        self.tgt_segmented_path, self.tgt_max_sentence_len = segment_jieba(target_path)
-        if train_loader is not None:
-            self.max_sentence_len = train_loader.max_sentence_len
-            self.src_word2vec = train_loader.src_word2vec
-            self.tgt_word2vec = train_loader.tgt_word2vec
+        self.idx = 0
 
-        else:
-            self.max_sentence_len = max(self.src_max_sentence_len, self.tgt_max_sentence_len)
+    def load_sentences(self, source_paths: list[str], target_paths: list[str]):
+        self.src_segmented_paths, self.src_max_sentence_len, self.sentence_nums = segment_whitespace(source_paths)
+        self.tgt_segmented_paths, self.tgt_max_sentence_len = segment_jieba(target_paths)
+        self.max_sentence_len = max(self.src_max_sentence_len, self.tgt_max_sentence_len)
 
-            src_sentences = FileSentence(self.src_segmented_path)
-            self.src_word2vec.build_vocab(src_sentences)
-            self.src_word2vec.train(src_sentences, total_examples=self.src_word2vec.corpus_count,
-                                    epochs=self.src_word2vec.epochs)
+        src_sentences = FileSentence(self.src_segmented_paths)
+        self.src_word2vec.build_vocab(src_sentences)
+        self.src_word2vec.train(src_sentences, total_examples=self.src_word2vec.corpus_count,
+                                epochs=self.src_word2vec.epochs)
 
-            tgt_sentences = FileSentence(self.tgt_segmented_path)
-            self.tgt_word2vec.build_vocab(tgt_sentences)
-            self.tgt_word2vec.train(tgt_sentences, total_examples=self.tgt_word2vec.corpus_count,
-                                    epochs=self.tgt_word2vec.epochs)
+        tgt_sentences = FileSentence(self.tgt_segmented_paths)
+        self.tgt_word2vec.build_vocab(tgt_sentences)
+        self.tgt_word2vec.train(tgt_sentences, total_examples=self.tgt_word2vec.corpus_count,
+                                epochs=self.tgt_word2vec.epochs)
 
-            pickle.dump(self, open(source_path + ".sentenceloader", "wb"))
+        pickle.dump(self, open(source_paths[0] + ".sentenceloader", "wb"))
 
     def __iter__(self) -> [np.array, np.array]:
-        src_file = open(self.src_segmented_path, "r", encoding="utf-8")
-        tgt_file = open(self.tgt_segmented_path, "r", encoding="utf-8")
+        src_file = open(self.src_segmented_paths[self.idx], "r", encoding="utf-8")
+        tgt_file = open(self.tgt_segmented_paths[self.idx], "r", encoding="utf-8")
         src_batch, tgt_batch, tgt_label_batch = [], [], []
         src_batch_len, tgt_batch_len = [], []
         count = 0
@@ -87,13 +83,19 @@ class SentenceLoader(object):
         tgt_file.close()
 
     def __len__(self):
-        return int(self.sentence_num / self.batch_size)
+        return int(self.sentence_nums[self.idx] / self.batch_size)
+
+    def config(self, is_train: bool = True, batch_size=10):
+        self.idx = 0 if is_train else 1
+        self.batch_size = batch_size
+        return self
 
 
 class FileSentence:
-    def __init__(self, file_path: str):
-        self.file_path = file_path
+    def __init__(self, file_paths: list[str]):
+        self.file_paths = file_paths
 
     def __iter__(self):
-        for line in open(self.file_path, "r", encoding="utf-8"):
-            yield line.strip().split()
+        for file_path in self.file_paths:
+            for line in open(file_path, "r", encoding="utf-8"):
+                yield line.strip().split()

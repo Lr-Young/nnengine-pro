@@ -7,7 +7,7 @@ from lightGE.core.transformer.feed_forward import FeedForward
 
 
 class DecoderBlock(Model):
-    def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_feedforward, ndrop_prob=0.9):
+    def __init__(self, batch, sentence_len, n_inputs, n_heads, hidden_feedforward, ndrop_prob=1):
         """
         :param batch:                   batch个数
         :param sentence_len:            句子的长度（一个句子的单词数）

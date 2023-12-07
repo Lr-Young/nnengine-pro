@@ -93,7 +93,6 @@ class Trainer(object):
                             'lr: {} '.format(self.opt.lr) +
                             'step: {} '.format(self.opt.t))
         TcGraph.Clear()
-        # clear_non_parameter_tensor(loss)
         gc.collect()
         return batch_idx
 
@@ -115,7 +114,6 @@ class Trainer(object):
             bar.set_description("Evaluation: Batch: {}/{} ".format(batch_idx, len(eval_dataloader)) +
                                 'loss: {} '.format(np.mean(losses)))
             TcGraph.Clear()
-            # clear_non_parameter_tensor(loss)
             gc.collect()
         logging.info("Validation loss: {}".format(np.mean(losses)), )
 

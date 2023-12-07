@@ -1,3 +1,4 @@
+import copy
 import pickle
 
 from lightGE.data.sentenceloader import SentenceLoader
@@ -11,14 +12,13 @@ if __name__ == "__main__":
     n_heads = 4
     batch = 100
 
-    train_sentence_loader = SentenceLoader(batch_size=batch, word_vector_size=word_vector_size)
-    train_sentence_loader.load_sentences('res/simple_translation/simple_translation_en.txt',
-                                         'res/simple_translation/simple_translation_zh.txt')
+    sentence_loader = SentenceLoader(word_vector_size=word_vector_size)
+    sentence_loader.load_sentences(
+        ['res/simple_translation/simple_translation_en.txt', 'res/simple_translation/val_simple_translation_en.txt'],
+        ['res/simple_translation/simple_translation_zh.txt', 'res/simple_translation/val_simple_translation_zh.txt'])
 
-    eval_sentence_loader = SentenceLoader(batch_size=batch, word_vector_size=word_vector_size)
-    eval_sentence_loader.load_sentences('res/simple_translation/val_simple_translation_en.txt',
-                                        'res/simple_translation/val_simple_translation_zh.txt',
-                                        train_loader=train_sentence_loader)
+    train_sentence_loader = copy.deepcopy(sentence_loader).config(True, batch_size=batch)
+    eval_sentence_loader = copy.deepcopy(sentence_loader).config(False, batch_size=batch)
 
     model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len, n_inputs=word_vector_size,
                         n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index),

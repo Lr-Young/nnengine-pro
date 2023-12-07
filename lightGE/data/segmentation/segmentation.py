@@ -38,38 +38,50 @@ def segment_bpe(file_path: str, num_symbols=10000, min_frequency=2) -> [str, int
     return segmented_path, max_sentence_len, sentence_num
 
 
-def segment_whitespace(file_path: str) -> [str, int, int]:
-    segmented_path = file_path + ".segmented"
-    max_sentence_len = 0
-    sentence_num = 0
+def segment_whitespace(file_paths: list[str]) -> [list[str], int, list[int]]:
 
-    file = open(file_path, "r", encoding="utf-8")
-    segmented_file = open(segmented_path, "w", encoding="utf-8")
-
-    for line in file:
-        sentence_num += 1
-        line = add_start_end_token(line)
-        max_sentence_len = max(max_sentence_len, len(line.split()))
-        segmented_file.write(line)
-
-    return segmented_path, max_sentence_len, sentence_num
-
-
-def segment_jieba(file_path: str) -> [str, int]:
-    segmented_path = file_path + ".segmented"
+    segmented_paths = []
+    sentence_nums = []
     max_sentence_len = 0
 
-    file = open(file_path, "r", encoding="utf-8")
-    segmented_file = open(segmented_path, "w", encoding="utf-8")
-    for line in file:
-        cut_line = jieba.lcut(line)
-        write_str = add_start_end_token(' '.join(cut_line))
-        max_sentence_len = max(max_sentence_len, len(write_str.split()))
-        segmented_file.write(write_str)
+    for file_path in file_paths:
+        segmented_path = file_path + ".segmented"
+        segmented_paths.append(segmented_path)
 
-    file.close()
-    segmented_file.close()
-    return segmented_path, max_sentence_len - 1
+        sentence_num = 0
+
+        file = open(file_path, "r", encoding="utf-8")
+        segmented_file = open(segmented_path, "w", encoding="utf-8")
+
+        for line in file:
+            sentence_num += 1
+            line = add_start_end_token(line)
+            max_sentence_len = max(max_sentence_len, len(line.split()))
+            segmented_file.write(line)
+        sentence_nums.append(sentence_num)
+    return segmented_paths, max_sentence_len, sentence_nums
+
+
+def segment_jieba(file_paths: list[str]) -> [list[str], int]:
+
+    segmented_paths = []
+    max_sentence_len = 0
+
+    for file_path in file_paths:
+        segmented_path = file_path + ".segmented"
+        segmented_paths.append(segmented_path)
+
+        file = open(file_path, "r", encoding="utf-8")
+        segmented_file = open(segmented_path, "w", encoding="utf-8")
+        for line in file:
+            cut_line = jieba.lcut(line)
+            write_str = add_start_end_token(' '.join(cut_line))
+            max_sentence_len = max(max_sentence_len, len(write_str.split()))
+            segmented_file.write(write_str)
+
+        file.close()
+        segmented_file.close()
+    return segmented_paths, max_sentence_len - 1
 
 
 def add_start_end_token(sentence: str) -> str:

@@ -301,7 +301,7 @@ class Dropout(Model):
 
     def forward(self, input: Tensor):
         if self.is_eval:
-            return input
+            return input * Tensor(np.full(input.data.shape, self.p))
         else:
             self.mask = Tensor(np.random.binomial(1, self.p, size=input.data.shape), autograd=True)
             return input * self.mask

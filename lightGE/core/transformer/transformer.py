@@ -68,19 +68,24 @@ class Transformer(Model):
         src = src + self.positionalEmbedding.forward(None)
         encoders_output = self.encoder(src, src_len)
 
-        while next_token != "[END]" and tgt_len[0] < sentence_loader.max_sentence_len:
+        while next_token != "[END]":
             x = self.decoder(encoders_output, tgt, src_len, tgt_len)
             x: Tensor = self.linear(x)
             next_token = sentence_loader.tgt_word2vec.wv.index_to_key[np.argmax(x.softmax().data[0][tgt_len[0] - 1])]
-            tgt.data[0][tgt_len[0]] = sentence_loader.tgt_word2vec.wv[next_token]
-            tgt_len[0] += 1
             print(next_token + " ", end="")
+            if tgt_len[0] < sentence_loader.max_sentence_len:
+                tgt.data[0][tgt_len[0]] = sentence_loader.tgt_word2vec.wv[next_token]
+                tgt_len[0] += 1
+            else:
+                break
+
 
 
 def predict(english, sentence_loader_path, model_path):
     with open(sentence_loader_path, 'rb') as f:
         sentence_loader: SentenceLoader = pickle.load(f)
     [m, opt, sche] = pickle.load(open(model_path, 'rb'))
+    m.eval()
     tokens = add_start_end_token(english).strip().split()
     src_len = len(tokens)
     src = Tensor(np.array([[sentence_loader.src_word2vec.wv[tokens[i]].tolist()
