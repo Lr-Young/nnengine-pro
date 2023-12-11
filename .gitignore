@@ -1,9 +1,9 @@
-./.idea/
-./.vs
-./.vscode
-/venv/
-./lightGE/*/__pycache
-./test/
+.idea/
+.vs
+.vscode
+venv/
+lightGE/*/__pycache
+
 lry_test.py
 /memory_consumption1.txt
 /memory_consumption2.txt
@@ -21,8 +21,8 @@ __pycache__/
 *$py.class
 
 ### Model ###
-./tmp/*.pkl
+tmp/*.pkl
 
 ### Token ###
-./res/simple_translation/*.sentenceloader
-./res/simple_translation/*.segmented
+*.sentenceloader
+*.segmented
