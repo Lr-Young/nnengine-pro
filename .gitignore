@@ -14,3 +14,8 @@ lry_test.py
 /refcount log1.txt
 /refcount log2.txt
 /refcount log3.txt
+### Python ###
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
