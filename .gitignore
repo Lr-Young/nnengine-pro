@@ -19,3 +19,10 @@ lry_test.py
 __pycache__/
 *.py[cod]
 *$py.class
+
+### Model ###
+./tmp/*.pkl
+
+### Token ###
+./res/simple_translation/*.sentenceloader
+./res/simple_translation/*.segmented
