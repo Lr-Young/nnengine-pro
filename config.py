@@ -5,13 +5,13 @@ from lightGE.core import MNIST
 
 class Config:
 
-    def __init__(self, dataset, dataDir, model, epochs, optimizer, loss):
+    def __init__(self, dataset, dataDir, model, epochs, optimizer, loss, batch=10):
         self.dataset = self.getDataset(dataset)
         self.dataset.load_data(dataDir)
         self.model = self.getModel(model)
         self.opt = self.getOptimizer(optimizer)
         self.loss = eval(loss)
-        self.trainer = self.getTrainer(epochs)
+        self.trainer = self.getTrainer(epochs, batch)
 
     def getDataset(self, dataset):
         return eval(dataset)()
@@ -22,10 +22,10 @@ class Config:
     def getOptimizer(self, optimizer):
         return OptimizerFactory(parameters=self.model.parameters(), lr=0.01).generate(optimizer)
 
-    def getTrainer(self, epochs):
+    def getTrainer(self, epochs, batch):
         cache_path = 'tmp/mnist.pkl'
         trainer = Trainer(model=self.model, optimizer=self.opt, loss_fun=self.loss,
-                          config={'batch_size': 32,
+                          config={'batch_size': batch,
                                   'epochs': epochs,
                                   'shuffle': False,
                                   'save_path': cache_path})

@@ -12,6 +12,8 @@ from lightGE.utils import SGD, Trainer, nll_loss
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 check_eval = False
 uploaded_file = None
+
+
 def evaluate(model, dataset):
     model.eval()
     dataloader = DataLoader(dataset, batch_size=128, shuffle=False)
@@ -29,16 +31,16 @@ def evaluate(model, dataset):
 
 
 with st.sidebar:
-    tab_train,tab_eval = st.tabs(["模型训练", "模型预测"])
+    tab_train, tab_eval = st.tabs(["模型训练", "模型预测"])
     with tab_train:
         dataDir = st.text_input('**数据路径：**', value="./res/mnist/", placeholder="Type dataset path...")
         epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
+        batch = st.number_input("**选择batch大小:**", value=10, placeholder="Type a number...")
         optimizer = st.selectbox('**选择优化器:**', ('SGD', 'Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
         loss_func = st.selectbox('**选择损失函数:**', ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
                                  help='这里是一些建议')
         save_model = st.checkbox('*Save the model*')
         check_train = st.button(':sparkles: :rainbow[Start Train]')
-
 
     with tab_eval:
         st.header("模型预测")
@@ -48,13 +50,14 @@ with st.sidebar:
 
 if check_train:
     start = True
-    config = Config(dataset='MnistDataset', dataDir=dataDir, model='MNIST', epochs=epochs, optimizer=optimizer, loss=loss_func)
+    config = Config(dataset='MnistDataset', dataDir=dataDir, model='MNIST', epochs=epochs, optimizer=optimizer,
+                    loss=loss_func, batch=batch)
     mnist_dataset = config.dataset
     m = config.model
     trainer = config.trainer
 
     train_dataset, eval_dataset = mnist_dataset.split(0.7)
-    trainer.train(train_dataset, eval_dataset)
+    trainer.train(DataLoader(train_dataset, trainer.batch_size), DataLoader(eval_dataset, trainer.batch_size))
     end = True
     evaluate(trainer.m, eval_dataset)
 
