@@ -30,7 +30,36 @@ def nll_loss(pred: Tensor, target: Tensor) -> Tensor:
 
 def multi_classification_cross_entropy_loss(pred: Tensor, target: Tensor) -> Tensor:
     """
+    :param pred:       (..., n, d) at least 2 dimensions
+    :param target:     (..., n, d) at least 2 dimensions
+    :return:           (1) 1 dimensions
+    """
+    tgt_len = []
+    for i in range(target.data.shape[0]):
+        zero_rows = np.where(np.all(target.data[i] == 0, axis = -1))[0]
+        if zero_rows.size == 0:
+            tgt_len.append(target.data[i].shape[0])
+        else:
+            tgt_len.append(zero_rows[0])
+    return (-target * pred.log()).sum((0, 1, 2)) / Tensor(np.array(sum(tgt_len)), autograd=False)
 
+def rmseLoss(pred: Tensor, target: Tensor) -> Tensor:
+    return mseLoss(pred, target).sqrt()
+
+def mbeLoss(pred: Tensor, target: Tensor) -> Tensor:
+    return (pred - target).sum(0)
+
+def hingeLoss(pred: Tensor, target: Tensor) -> Tensor:
+    '''
+    :param pred: [-1, 1]
+    :param target: {1, -1} 分别表示正负样本
+    :return:
+    '''
+    I = Tensor(np.ones(pred.shape), autograd = False)
+    return (I - pred * target).relu().sum(0)
+
+def multi_classification_kld(pred: Tensor, target: Tensor) -> Tensor:
+    """
     :param pred:       (..., n, d) at least 2 dimensions
     :param target:     (..., n, d) at least 2 dimensions
     :return:           (1) 1 dimensions
@@ -42,15 +71,14 @@ def multi_classification_cross_entropy_loss(pred: Tensor, target: Tensor) -> Ten
             tgt_len.append(target.data[i].shape[0])
         else:
             tgt_len.append(zero_rows[0])
-    return (-target * pred.log()).sum((0, 1, 2)) / Tensor(np.array(sum(tgt_len)), autograd=False)
-
+    return (-target * (target / pred).log()).sum((0, 1, 2)) / Tensor(np.array(sum(tgt_len)), autograd=False)
 
 class LossFuncFactory:
     def __init__(self):
         pass
 
     def generate(self, name):
-        # 'mseLoss', 'crossEntropyLoss', 'huberLoss', 'nll_loss')
+        # 'mseLoss', 'crossEntropyLoss', 'huberLoss', 'nll_loss', 'rmseLoss', 'mbeLoss')
         if name == 'mseLoss':
             return mseLoss
         elif name == 'maeLoss':
@@ -63,3 +91,11 @@ class LossFuncFactory:
             return nll_loss
         elif name == 'multi_classification_cross_entropy_loss':
             return multi_classification_cross_entropy_loss
+        elif name == 'rmseLoss':
+            return rmseLoss
+        elif name == 'mbeLoss':
+            return mbeLoss
+        elif name == 'multi_classification_kld':
+            return multi_classification_kld
+        elif name == 'hingeLoss':
+            return hingeLoss

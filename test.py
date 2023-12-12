@@ -2,7 +2,7 @@ import torch
 
 from lightGE.core.nn import Model, Sequential, Linear, Conv2d
 from lightGE.data import Dataset, DataLoader
-from lightGE.utils import mseLoss, maeLoss, crossEntropyLoss
+from lightGE.utils import mseLoss, maeLoss, crossEntropyLoss, hingeLoss, multi_classification_kld, mbeLoss, rmseLoss
 from lightGE.core.nn import Linear
 from lightGE.utils.scheduler import MultiStepLR, StepLR, Exponential, Cosine
 
@@ -22,6 +22,7 @@ data = np.random.randn(100, 2)
 
 # 生成数据对应的标签
 labels = data[:, 0:1] + 10 * data[:, 1:2]
+class_labels = [1 if data[i][j] > 5 else -1 for j in range(data.shape[1]) for i in range(data.shape[0]) ]
 
 # 生成数据集
 dataset = Dataset(data, labels)
