@@ -29,7 +29,7 @@ if __name__ == "__main__":
                       transformer=True,
                       config={
                           'batch_size': batch,
-                          'epochs': 1000,
+                          'epochs': 10,
                           'shuffle': False,
                           'save_path': model_save_path
                       })
