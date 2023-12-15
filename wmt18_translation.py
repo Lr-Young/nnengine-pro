@@ -25,8 +25,6 @@ if __name__ == "__main__":
 
                 train_sentence_loader = copy.deepcopy(sentence_loader).config(True, batch_size=batch)
                 eval_sentence_loader = copy.deepcopy(sentence_loader).config(False, batch_size=batch)
-
-<<<<<<< HEAD
                 model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len,
                                     n_inputs=word_vector_size,
                                     n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index),
@@ -43,20 +41,3 @@ if __name__ == "__main__":
                                       'save_path': model_save_path
                                   })
                 trainer.train(train_sentence_loader, eval_sentence_loader)
-=======
-    model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len, n_inputs=word_vector_size,
-                        n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index),
-                        hidden_feedforward=256)
-    optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size, warmup_step=400)
-    model_save_path = "tmp/translation_simple.pkl"
-    trainer = Trainer(model=model, optimizer=optimizer, loss_fun=multi_classification_cross_entropy_loss,
-                      transformer=True,
-                      config={
-                          'batch_size': batch,
-                          'epochs': 10,
-                          'shuffle': False,
-                          'save_path': model_save_path
-                      })
-    trainer.train(train_sentence_loader, eval_sentence_loader)
-    trainer.save_img()
->>>>>>> ca95a4e4cf8dfd9825fed07c8e75badf9c03c3b2
