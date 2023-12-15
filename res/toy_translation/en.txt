@@ -1,0 +1,1206 @@
+I like apple.
+I like banana.
+I like coconut.
+I like lemon.
+I like mango.
+I like watermelon.
+I like olive.
+I like orange.
+I like peach.
+I like pear.
+I like tomato.
+I like strawberry.
+I like grape.
+I like cherry.
+I like broccoli.
+I like carrot.
+I like cabbage.
+I like mushroom.
+I like pepper.
+I like pumpkin.
+I like onion.
+I like garlic.
+I like corn.
+I like potato.
+I like cucumber.
+I like pea.
+I like cat.
+I like dog.
+I like elephant.
+I like tiger.
+I like lion.
+I like pig.
+I like horse.
+I like shark.
+I like dolphin.
+I like seal.
+I like turtle.
+I like deer.
+I like cow.
+I like rabbit.
+I like goat.
+I like chicken.
+I like duck.
+I like bee.
+I like fish.
+I like dove.
+I like bird.
+I like hawk.
+I like fox.
+I like gorilla.
+I like bat.
+I like monkey.
+I like frog.
+I like lizard.
+I like bear.
+I like wolf.
+I like whale.
+I like snake.
+I like kangaroo.
+I like squirrel.
+I like panda.
+I like mouse.
+I like koala.
+I like sheep.
+I like crocodile.
+I like zebra.
+I like swan.
+I like apple, and apple is a fruit.
+apple is a fruit.
+I like banana, and banana is a fruit.
+banana is a fruit.
+I like coconut, and coconut is a fruit.
+coconut is a fruit.
+I like lemon, and lemon is a fruit.
+lemon is a fruit.
+I like mango, and mango is a fruit.
+mango is a fruit.
+I like watermelon, and watermelon is a fruit.
+watermelon is a fruit.
+I like olive, and olive is a fruit.
+olive is a fruit.
+I like orange, and orange is a fruit.
+orange is a fruit.
+I like peach, and peach is a fruit.
+peach is a fruit.
+I like pear, and pear is a fruit.
+pear is a fruit.
+I like tomato, and tomato is a fruit.
+tomato is a fruit.
+I like strawberry, and strawberry is a fruit.
+strawberry is a fruit.
+I like grape, and grape is a fruit.
+grape is a fruit.
+I like cherry, and cherry is a fruit.
+cherry is a fruit.
+I like broccoli, and broccoli is a vegetable.
+broccoli is a vegetable.
+I like carrot, and carrot is a vegetable.
+carrot is a vegetable.
+I like cabbage, and cabbage is a vegetable.
+cabbage is a vegetable.
+I like mushroom, and mushroom is a vegetable.
+mushroom is a vegetable.
+I like pepper, and pepper is a vegetable.
+pepper is a vegetable.
+I like pumpkin, and pumpkin is a vegetable.
+pumpkin is a vegetable.
+I like onion, and onion is a vegetable.
+onion is a vegetable.
+I like garlic, and garlic is a vegetable.
+garlic is a vegetable.
+I like corn, and corn is a vegetable.
+corn is a vegetable.
+I like potato, and potato is a vegetable.
+potato is a vegetable.
+I like cucumber, and cucumber is a vegetable.
+cucumber is a vegetable.
+I like pea, and pea is a vegetable.
+pea is a vegetable.
+I like cat, and cat is an animal.
+cat is a animal.
+I like dog, and dog is an animal.
+dog is a animal.
+I like elephant, and elephant is an animal.
+elephant is a animal.
+I like tiger, and tiger is an animal.
+tiger is a animal.
+I like lion, and lion is an animal.
+lion is a animal.
+I like pig, and pig is an animal.
+pig is a animal.
+I like horse, and horse is an animal.
+horse is a animal.
+I like shark, and shark is an animal.
+shark is a animal.
+I like dolphin, and dolphin is an animal.
+dolphin is a animal.
+I like seal, and seal is an animal.
+seal is a animal.
+I like turtle, and turtle is an animal.
+turtle is a animal.
+I like deer, and deer is an animal.
+deer is a animal.
+I like cow, and cow is an animal.
+cow is a animal.
+I like rabbit, and rabbit is an animal.
+rabbit is a animal.
+I like goat, and goat is an animal.
+goat is a animal.
+I like chicken, and chicken is an animal.
+chicken is a animal.
+I like duck, and duck is an animal.
+duck is a animal.
+I like bee, and bee is an animal.
+bee is a animal.
+I like fish, and fish is an animal.
+fish is a animal.
+I like dove, and dove is an animal.
+dove is a animal.
+I like bird, and bird is an animal.
+bird is a animal.
+I like hawk, and hawk is an animal.
+hawk is a animal.
+I like fox, and fox is an animal.
+fox is a animal.
+I like gorilla, and gorilla is an animal.
+gorilla is a animal.
+I like bat, and bat is an animal.
+bat is a animal.
+I like monkey, and monkey is an animal.
+monkey is a animal.
+I like frog, and frog is an animal.
+frog is a animal.
+I like lizard, and lizard is an animal.
+lizard is a animal.
+I like bear, and bear is an animal.
+bear is a animal.
+I like wolf, and wolf is an animal.
+wolf is a animal.
+I like whale, and whale is an animal.
+whale is a animal.
+I like snake, and snake is an animal.
+snake is a animal.
+I like kangaroo, and kangaroo is an animal.
+kangaroo is a animal.
+I like squirrel, and squirrel is an animal.
+squirrel is a animal.
+I like panda, and panda is an animal.
+panda is a animal.
+I like mouse, and mouse is an animal.
+mouse is a animal.
+I like koala, and koala is an animal.
+koala is a animal.
+I like sheep, and sheep is an animal.
+sheep is a animal.
+I like crocodile, and crocodile is an animal.
+crocodile is a animal.
+I like zebra, and zebra is an animal.
+zebra is a animal.
+I like swan, and swan is an animal.
+swan is a animal.
+I don't like apple.
+I don't like banana.
+I don't like coconut.
+I don't like lemon.
+I don't like mango.
+I don't like watermelon.
+I don't like olive.
+I don't like orange.
+I don't like peach.
+I don't like pear.
+I don't like tomato.
+I don't like strawberry.
+I don't like grape.
+I don't like cherry.
+I don't like broccoli.
+I don't like carrot.
+I don't like cabbage.
+I don't like mushroom.
+I don't like pepper.
+I don't like pumpkin.
+I don't like onion.
+I don't like garlic.
+I don't like corn.
+I don't like potato.
+I don't like cucumber.
+I don't like pea.
+I don't like cat.
+I don't like dog.
+I don't like elephant.
+I don't like tiger.
+I don't like lion.
+I don't like pig.
+I don't like horse.
+I don't like shark.
+I don't like dolphin.
+I don't like seal.
+I don't like turtle.
+I don't like deer.
+I don't like cow.
+I don't like rabbit.
+I don't like goat.
+I don't like chicken.
+I don't like duck.
+I don't like bee.
+I don't like fish.
+I don't like dove.
+I don't like bird.
+I don't like hawk.
+I don't like fox.
+I don't like gorilla.
+I don't like bat.
+I don't like monkey.
+I don't like frog.
+I don't like lizard.
+I don't like bear.
+I don't like wolf.
+I don't like whale.
+I don't like snake.
+I don't like kangaroo.
+I don't like squirrel.
+I don't like panda.
+I don't like mouse.
+I don't like koala.
+I don't like sheep.
+I don't like crocodile.
+I don't like zebra.
+I don't like swan.
+I don't like apple, and apple is a fruit.
+apple is a fruit.
+I don't like banana, and banana is a fruit.
+banana is a fruit.
+I don't like coconut, and coconut is a fruit.
+coconut is a fruit.
+I don't like lemon, and lemon is a fruit.
+lemon is a fruit.
+I don't like mango, and mango is a fruit.
+mango is a fruit.
+I don't like watermelon, and watermelon is a fruit.
+watermelon is a fruit.
+I don't like olive, and olive is a fruit.
+olive is a fruit.
+I don't like orange, and orange is a fruit.
+orange is a fruit.
+I don't like peach, and peach is a fruit.
+peach is a fruit.
+I don't like pear, and pear is a fruit.
+pear is a fruit.
+I don't like tomato, and tomato is a fruit.
+tomato is a fruit.
+I don't like strawberry, and strawberry is a fruit.
+strawberry is a fruit.
+I don't like grape, and grape is a fruit.
+grape is a fruit.
+I don't like cherry, and cherry is a fruit.
+cherry is a fruit.
+I don't like broccoli, and broccoli is a vegetable.
+broccoli is a vegetable.
+I don't like carrot, and carrot is a vegetable.
+carrot is a vegetable.
+I don't like cabbage, and cabbage is a vegetable.
+cabbage is a vegetable.
+I don't like mushroom, and mushroom is a vegetable.
+mushroom is a vegetable.
+I don't like pepper, and pepper is a vegetable.
+pepper is a vegetable.
+I don't like pumpkin, and pumpkin is a vegetable.
+pumpkin is a vegetable.
+I don't like onion, and onion is a vegetable.
+onion is a vegetable.
+I don't like garlic, and garlic is a vegetable.
+garlic is a vegetable.
+I don't like corn, and corn is a vegetable.
+corn is a vegetable.
+I don't like potato, and potato is a vegetable.
+potato is a vegetable.
+I don't like cucumber, and cucumber is a vegetable.
+cucumber is a vegetable.
+I don't like pea, and pea is a vegetable.
+pea is a vegetable.
+I don't like cat, and cat is an animal.
+cat is a animal.
+I don't like dog, and dog is an animal.
+dog is a animal.
+I don't like elephant, and elephant is an animal.
+elephant is a animal.
+I don't like tiger, and tiger is an animal.
+tiger is a animal.
+I don't like lion, and lion is an animal.
+lion is a animal.
+I don't like pig, and pig is an animal.
+pig is a animal.
+I don't like horse, and horse is an animal.
+horse is a animal.
+I don't like shark, and shark is an animal.
+shark is a animal.
+I don't like dolphin, and dolphin is an animal.
+dolphin is a animal.
+I don't like seal, and seal is an animal.
+seal is a animal.
+I don't like turtle, and turtle is an animal.
+turtle is a animal.
+I don't like deer, and deer is an animal.
+deer is a animal.
+I don't like cow, and cow is an animal.
+cow is a animal.
+I don't like rabbit, and rabbit is an animal.
+rabbit is a animal.
+I don't like goat, and goat is an animal.
+goat is a animal.
+I don't like chicken, and chicken is an animal.
+chicken is a animal.
+I don't like duck, and duck is an animal.
+duck is a animal.
+I don't like bee, and bee is an animal.
+bee is a animal.
+I don't like fish, and fish is an animal.
+fish is a animal.
+I don't like dove, and dove is an animal.
+dove is a animal.
+I don't like bird, and bird is an animal.
+bird is a animal.
+I don't like hawk, and hawk is an animal.
+hawk is a animal.
+I don't like fox, and fox is an animal.
+fox is a animal.
+I don't like gorilla, and gorilla is an animal.
+gorilla is a animal.
+I don't like bat, and bat is an animal.
+bat is a animal.
+I don't like monkey, and monkey is an animal.
+monkey is a animal.
+I don't like frog, and frog is an animal.
+frog is a animal.
+I don't like lizard, and lizard is an animal.
+lizard is a animal.
+I don't like bear, and bear is an animal.
+bear is a animal.
+I don't like wolf, and wolf is an animal.
+wolf is a animal.
+I don't like whale, and whale is an animal.
+whale is a animal.
+I don't like snake, and snake is an animal.
+snake is a animal.
+I don't like kangaroo, and kangaroo is an animal.
+kangaroo is a animal.
+I don't like squirrel, and squirrel is an animal.
+squirrel is a animal.
+I don't like panda, and panda is an animal.
+panda is a animal.
+I don't like mouse, and mouse is an animal.
+mouse is a animal.
+I don't like koala, and koala is an animal.
+koala is a animal.
+I don't like sheep, and sheep is an animal.
+sheep is a animal.
+I don't like crocodile, and crocodile is an animal.
+crocodile is a animal.
+I don't like zebra, and zebra is an animal.
+zebra is a animal.
+I don't like swan, and swan is an animal.
+swan is a animal.
+I hate apple.
+I hate banana.
+I hate coconut.
+I hate lemon.
+I hate mango.
+I hate watermelon.
+I hate olive.
+I hate orange.
+I hate peach.
+I hate pear.
+I hate tomato.
+I hate strawberry.
+I hate grape.
+I hate cherry.
+I hate broccoli.
+I hate carrot.
+I hate cabbage.
+I hate mushroom.
+I hate pepper.
+I hate pumpkin.
+I hate onion.
+I hate garlic.
+I hate corn.
+I hate potato.
+I hate cucumber.
+I hate pea.
+I hate cat.
+I hate dog.
+I hate elephant.
+I hate tiger.
+I hate lion.
+I hate pig.
+I hate horse.
+I hate shark.
+I hate dolphin.
+I hate seal.
+I hate turtle.
+I hate deer.
+I hate cow.
+I hate rabbit.
+I hate goat.
+I hate chicken.
+I hate duck.
+I hate bee.
+I hate fish.
+I hate dove.
+I hate bird.
+I hate hawk.
+I hate fox.
+I hate gorilla.
+I hate bat.
+I hate monkey.
+I hate frog.
+I hate lizard.
+I hate bear.
+I hate wolf.
+I hate whale.
+I hate snake.
+I hate kangaroo.
+I hate squirrel.
+I hate panda.
+I hate mouse.
+I hate koala.
+I hate sheep.
+I hate crocodile.
+I hate zebra.
+I hate swan.
+I hate apple, and apple is a fruit.
+apple is a fruit.
+I hate banana, and banana is a fruit.
+banana is a fruit.
+I hate coconut, and coconut is a fruit.
+coconut is a fruit.
+I hate lemon, and lemon is a fruit.
+lemon is a fruit.
+I hate mango, and mango is a fruit.
+mango is a fruit.
+I hate watermelon, and watermelon is a fruit.
+watermelon is a fruit.
+I hate olive, and olive is a fruit.
+olive is a fruit.
+I hate orange, and orange is a fruit.
+orange is a fruit.
+I hate peach, and peach is a fruit.
+peach is a fruit.
+I hate pear, and pear is a fruit.
+pear is a fruit.
+I hate tomato, and tomato is a fruit.
+tomato is a fruit.
+I hate strawberry, and strawberry is a fruit.
+strawberry is a fruit.
+I hate grape, and grape is a fruit.
+grape is a fruit.
+I hate cherry, and cherry is a fruit.
+cherry is a fruit.
+I hate broccoli, and broccoli is a vegetable.
+broccoli is a vegetable.
+I hate carrot, and carrot is a vegetable.
+carrot is a vegetable.
+I hate cabbage, and cabbage is a vegetable.
+cabbage is a vegetable.
+I hate mushroom, and mushroom is a vegetable.
+mushroom is a vegetable.
+I hate pepper, and pepper is a vegetable.
+pepper is a vegetable.
+I hate pumpkin, and pumpkin is a vegetable.
+pumpkin is a vegetable.
+I hate onion, and onion is a vegetable.
+onion is a vegetable.
+I hate garlic, and garlic is a vegetable.
+garlic is a vegetable.
+I hate corn, and corn is a vegetable.
+corn is a vegetable.
+I hate potato, and potato is a vegetable.
+potato is a vegetable.
+I hate cucumber, and cucumber is a vegetable.
+cucumber is a vegetable.
+I hate pea, and pea is a vegetable.
+pea is a vegetable.
+I hate cat, and cat is an animal.
+cat is a animal.
+I hate dog, and dog is an animal.
+dog is a animal.
+I hate elephant, and elephant is an animal.
+elephant is a animal.
+I hate tiger, and tiger is an animal.
+tiger is a animal.
+I hate lion, and lion is an animal.
+lion is a animal.
+I hate pig, and pig is an animal.
+pig is a animal.
+I hate horse, and horse is an animal.
+horse is a animal.
+I hate shark, and shark is an animal.
+shark is a animal.
+I hate dolphin, and dolphin is an animal.
+dolphin is a animal.
+I hate seal, and seal is an animal.
+seal is a animal.
+I hate turtle, and turtle is an animal.
+turtle is a animal.
+I hate deer, and deer is an animal.
+deer is a animal.
+I hate cow, and cow is an animal.
+cow is a animal.
+I hate rabbit, and rabbit is an animal.
+rabbit is a animal.
+I hate goat, and goat is an animal.
+goat is a animal.
+I hate chicken, and chicken is an animal.
+chicken is a animal.
+I hate duck, and duck is an animal.
+duck is a animal.
+I hate bee, and bee is an animal.
+bee is a animal.
+I hate fish, and fish is an animal.
+fish is a animal.
+I hate dove, and dove is an animal.
+dove is a animal.
+I hate bird, and bird is an animal.
+bird is a animal.
+I hate hawk, and hawk is an animal.
+hawk is a animal.
+I hate fox, and fox is an animal.
+fox is a animal.
+I hate gorilla, and gorilla is an animal.
+gorilla is a animal.
+I hate bat, and bat is an animal.
+bat is a animal.
+I hate monkey, and monkey is an animal.
+monkey is a animal.
+I hate frog, and frog is an animal.
+frog is a animal.
+I hate lizard, and lizard is an animal.
+lizard is a animal.
+I hate bear, and bear is an animal.
+bear is a animal.
+I hate wolf, and wolf is an animal.
+wolf is a animal.
+I hate whale, and whale is an animal.
+whale is a animal.
+I hate snake, and snake is an animal.
+snake is a animal.
+I hate kangaroo, and kangaroo is an animal.
+kangaroo is a animal.
+I hate squirrel, and squirrel is an animal.
+squirrel is a animal.
+I hate panda, and panda is an animal.
+panda is a animal.
+I hate mouse, and mouse is an animal.
+mouse is a animal.
+I hate koala, and koala is an animal.
+koala is a animal.
+I hate sheep, and sheep is an animal.
+sheep is a animal.
+I hate crocodile, and crocodile is an animal.
+crocodile is a animal.
+I hate zebra, and zebra is an animal.
+zebra is a animal.
+I hate swan, and swan is an animal.
+swan is a animal.
+I don't hate apple.
+I don't hate banana.
+I don't hate coconut.
+I don't hate lemon.
+I don't hate mango.
+I don't hate watermelon.
+I don't hate olive.
+I don't hate orange.
+I don't hate peach.
+I don't hate pear.
+I don't hate tomato.
+I don't hate strawberry.
+I don't hate grape.
+I don't hate cherry.
+I don't hate broccoli.
+I don't hate carrot.
+I don't hate cabbage.
+I don't hate mushroom.
+I don't hate pepper.
+I don't hate pumpkin.
+I don't hate onion.
+I don't hate garlic.
+I don't hate corn.
+I don't hate potato.
+I don't hate cucumber.
+I don't hate pea.
+I don't hate cat.
+I don't hate dog.
+I don't hate elephant.
+I don't hate tiger.
+I don't hate lion.
+I don't hate pig.
+I don't hate horse.
+I don't hate shark.
+I don't hate dolphin.
+I don't hate seal.
+I don't hate turtle.
+I don't hate deer.
+I don't hate cow.
+I don't hate rabbit.
+I don't hate goat.
+I don't hate chicken.
+I don't hate duck.
+I don't hate bee.
+I don't hate fish.
+I don't hate dove.
+I don't hate bird.
+I don't hate hawk.
+I don't hate fox.
+I don't hate gorilla.
+I don't hate bat.
+I don't hate monkey.
+I don't hate frog.
+I don't hate lizard.
+I don't hate bear.
+I don't hate wolf.
+I don't hate whale.
+I don't hate snake.
+I don't hate kangaroo.
+I don't hate squirrel.
+I don't hate panda.
+I don't hate mouse.
+I don't hate koala.
+I don't hate sheep.
+I don't hate crocodile.
+I don't hate zebra.
+I don't hate swan.
+I don't hate apple, and apple is a fruit.
+apple is a fruit.
+I don't hate banana, and banana is a fruit.
+banana is a fruit.
+I don't hate coconut, and coconut is a fruit.
+coconut is a fruit.
+I don't hate lemon, and lemon is a fruit.
+lemon is a fruit.
+I don't hate mango, and mango is a fruit.
+mango is a fruit.
+I don't hate watermelon, and watermelon is a fruit.
+watermelon is a fruit.
+I don't hate olive, and olive is a fruit.
+olive is a fruit.
+I don't hate orange, and orange is a fruit.
+orange is a fruit.
+I don't hate peach, and peach is a fruit.
+peach is a fruit.
+I don't hate pear, and pear is a fruit.
+pear is a fruit.
+I don't hate tomato, and tomato is a fruit.
+tomato is a fruit.
+I don't hate strawberry, and strawberry is a fruit.
+strawberry is a fruit.
+I don't hate grape, and grape is a fruit.
+grape is a fruit.
+I don't hate cherry, and cherry is a fruit.
+cherry is a fruit.
+I don't hate broccoli, and broccoli is a vegetable.
+broccoli is a vegetable.
+I don't hate carrot, and carrot is a vegetable.
+carrot is a vegetable.
+I don't hate cabbage, and cabbage is a vegetable.
+cabbage is a vegetable.
+I don't hate mushroom, and mushroom is a vegetable.
+mushroom is a vegetable.
+I don't hate pepper, and pepper is a vegetable.
+pepper is a vegetable.
+I don't hate pumpkin, and pumpkin is a vegetable.
+pumpkin is a vegetable.
+I don't hate onion, and onion is a vegetable.
+onion is a vegetable.
+I don't hate garlic, and garlic is a vegetable.
+garlic is a vegetable.
+I don't hate corn, and corn is a vegetable.
+corn is a vegetable.
+I don't hate potato, and potato is a vegetable.
+potato is a vegetable.
+I don't hate cucumber, and cucumber is a vegetable.
+cucumber is a vegetable.
+I don't hate pea, and pea is a vegetable.
+pea is a vegetable.
+I don't hate cat, and cat is an animal.
+cat is a animal.
+I don't hate dog, and dog is an animal.
+dog is a animal.
+I don't hate elephant, and elephant is an animal.
+elephant is a animal.
+I don't hate tiger, and tiger is an animal.
+tiger is a animal.
+I don't hate lion, and lion is an animal.
+lion is a animal.
+I don't hate pig, and pig is an animal.
+pig is a animal.
+I don't hate horse, and horse is an animal.
+horse is a animal.
+I don't hate shark, and shark is an animal.
+shark is a animal.
+I don't hate dolphin, and dolphin is an animal.
+dolphin is a animal.
+I don't hate seal, and seal is an animal.
+seal is a animal.
+I don't hate turtle, and turtle is an animal.
+turtle is a animal.
+I don't hate deer, and deer is an animal.
+deer is a animal.
+I don't hate cow, and cow is an animal.
+cow is a animal.
+I don't hate rabbit, and rabbit is an animal.
+rabbit is a animal.
+I don't hate goat, and goat is an animal.
+goat is a animal.
+I don't hate chicken, and chicken is an animal.
+chicken is a animal.
+I don't hate duck, and duck is an animal.
+duck is a animal.
+I don't hate bee, and bee is an animal.
+bee is a animal.
+I don't hate fish, and fish is an animal.
+fish is a animal.
+I don't hate dove, and dove is an animal.
+dove is a animal.
+I don't hate bird, and bird is an animal.
+bird is a animal.
+I don't hate hawk, and hawk is an animal.
+hawk is a animal.
+I don't hate fox, and fox is an animal.
+fox is a animal.
+I don't hate gorilla, and gorilla is an animal.
+gorilla is a animal.
+I don't hate bat, and bat is an animal.
+bat is a animal.
+I don't hate monkey, and monkey is an animal.
+monkey is a animal.
+I don't hate frog, and frog is an animal.
+frog is a animal.
+I don't hate lizard, and lizard is an animal.
+lizard is a animal.
+I don't hate bear, and bear is an animal.
+bear is a animal.
+I don't hate wolf, and wolf is an animal.
+wolf is a animal.
+I don't hate whale, and whale is an animal.
+whale is a animal.
+I don't hate snake, and snake is an animal.
+snake is a animal.
+I don't hate kangaroo, and kangaroo is an animal.
+kangaroo is a animal.
+I don't hate squirrel, and squirrel is an animal.
+squirrel is a animal.
+I don't hate panda, and panda is an animal.
+panda is a animal.
+I don't hate mouse, and mouse is an animal.
+mouse is a animal.
+I don't hate koala, and koala is an animal.
+koala is a animal.
+I don't hate sheep, and sheep is an animal.
+sheep is a animal.
+I don't hate crocodile, and crocodile is an animal.
+crocodile is a animal.
+I don't hate zebra, and zebra is an animal.
+zebra is a animal.
+I don't hate swan, and swan is an animal.
+swan is a animal.
+I know apple.
+I know banana.
+I know coconut.
+I know lemon.
+I know mango.
+I know watermelon.
+I know olive.
+I know orange.
+I know peach.
+I know pear.
+I know tomato.
+I know strawberry.
+I know grape.
+I know cherry.
+I know broccoli.
+I know carrot.
+I know cabbage.
+I know mushroom.
+I know pepper.
+I know pumpkin.
+I know onion.
+I know garlic.
+I know corn.
+I know potato.
+I know cucumber.
+I know pea.
+I know cat.
+I know dog.
+I know elephant.
+I know tiger.
+I know lion.
+I know pig.
+I know horse.
+I know shark.
+I know dolphin.
+I know seal.
+I know turtle.
+I know deer.
+I know cow.
+I know rabbit.
+I know goat.
+I know chicken.
+I know duck.
+I know bee.
+I know fish.
+I know dove.
+I know bird.
+I know hawk.
+I know fox.
+I know gorilla.
+I know bat.
+I know monkey.
+I know frog.
+I know lizard.
+I know bear.
+I know wolf.
+I know whale.
+I know snake.
+I know kangaroo.
+I know squirrel.
+I know panda.
+I know mouse.
+I know koala.
+I know sheep.
+I know crocodile.
+I know zebra.
+I know swan.
+I know apple, and apple is a fruit.
+apple is a fruit.
+I know banana, and banana is a fruit.
+banana is a fruit.
+I know coconut, and coconut is a fruit.
+coconut is a fruit.
+I know lemon, and lemon is a fruit.
+lemon is a fruit.
+I know mango, and mango is a fruit.
+mango is a fruit.
+I know watermelon, and watermelon is a fruit.
+watermelon is a fruit.
+I know olive, and olive is a fruit.
+olive is a fruit.
+I know orange, and orange is a fruit.
+orange is a fruit.
+I know peach, and peach is a fruit.
+peach is a fruit.
+I know pear, and pear is a fruit.
+pear is a fruit.
+I know tomato, and tomato is a fruit.
+tomato is a fruit.
+I know strawberry, and strawberry is a fruit.
+strawberry is a fruit.
+I know grape, and grape is a fruit.
+grape is a fruit.
+I know cherry, and cherry is a fruit.
+cherry is a fruit.
+I know broccoli, and broccoli is a vegetable.
+broccoli is a vegetable.
+I know carrot, and carrot is a vegetable.
+carrot is a vegetable.
+I know cabbage, and cabbage is a vegetable.
+cabbage is a vegetable.
+I know mushroom, and mushroom is a vegetable.
+mushroom is a vegetable.
+I know pepper, and pepper is a vegetable.
+pepper is a vegetable.
+I know pumpkin, and pumpkin is a vegetable.
+pumpkin is a vegetable.
+I know onion, and onion is a vegetable.
+onion is a vegetable.
+I know garlic, and garlic is a vegetable.
+garlic is a vegetable.
+I know corn, and corn is a vegetable.
+corn is a vegetable.
+I know potato, and potato is a vegetable.
+potato is a vegetable.
+I know cucumber, and cucumber is a vegetable.
+cucumber is a vegetable.
+I know pea, and pea is a vegetable.
+pea is a vegetable.
+I know cat, and cat is an animal.
+cat is a animal.
+I know dog, and dog is an animal.
+dog is a animal.
+I know elephant, and elephant is an animal.
+elephant is a animal.
+I know tiger, and tiger is an animal.
+tiger is a animal.
+I know lion, and lion is an animal.
+lion is a animal.
+I know pig, and pig is an animal.
+pig is a animal.
+I know horse, and horse is an animal.
+horse is a animal.
+I know shark, and shark is an animal.
+shark is a animal.
+I know dolphin, and dolphin is an animal.
+dolphin is a animal.
+I know seal, and seal is an animal.
+seal is a animal.
+I know turtle, and turtle is an animal.
+turtle is a animal.
+I know deer, and deer is an animal.
+deer is a animal.
+I know cow, and cow is an animal.
+cow is a animal.
+I know rabbit, and rabbit is an animal.
+rabbit is a animal.
+I know goat, and goat is an animal.
+goat is a animal.
+I know chicken, and chicken is an animal.
+chicken is a animal.
+I know duck, and duck is an animal.
+duck is a animal.
+I know bee, and bee is an animal.
+bee is a animal.
+I know fish, and fish is an animal.
+fish is a animal.
+I know dove, and dove is an animal.
+dove is a animal.
+I know bird, and bird is an animal.
+bird is a animal.
+I know hawk, and hawk is an animal.
+hawk is a animal.
+I know fox, and fox is an animal.
+fox is a animal.
+I know gorilla, and gorilla is an animal.
+gorilla is a animal.
+I know bat, and bat is an animal.
+bat is a animal.
+I know monkey, and monkey is an animal.
+monkey is a animal.
+I know frog, and frog is an animal.
+frog is a animal.
+I know lizard, and lizard is an animal.
+lizard is a animal.
+I know bear, and bear is an animal.
+bear is a animal.
+I know wolf, and wolf is an animal.
+wolf is a animal.
+I know whale, and whale is an animal.
+whale is a animal.
+I know snake, and snake is an animal.
+snake is a animal.
+I know kangaroo, and kangaroo is an animal.
+kangaroo is a animal.
+I know squirrel, and squirrel is an animal.
+squirrel is a animal.
+I know panda, and panda is an animal.
+panda is a animal.
+I know mouse, and mouse is an animal.
+mouse is a animal.
+I know koala, and koala is an animal.
+koala is a animal.
+I know sheep, and sheep is an animal.
+sheep is a animal.
+I know crocodile, and crocodile is an animal.
+crocodile is a animal.
+I know zebra, and zebra is an animal.
+zebra is a animal.
+I know swan, and swan is an animal.
+swan is a animal.
+I don't know apple.
+I don't know banana.
+I don't know coconut.
+I don't know lemon.
+I don't know mango.
+I don't know watermelon.
+I don't know olive.
+I don't know orange.
+I don't know peach.
+I don't know pear.
+I don't know tomato.
+I don't know strawberry.
+I don't know grape.
+I don't know cherry.
+I don't know broccoli.
+I don't know carrot.
+I don't know cabbage.
+I don't know mushroom.
+I don't know pepper.
+I don't know pumpkin.
+I don't know onion.
+I don't know garlic.
+I don't know corn.
+I don't know potato.
+I don't know cucumber.
+I don't know pea.
+I don't know cat.
+I don't know dog.
+I don't know elephant.
+I don't know tiger.
+I don't know lion.
+I don't know pig.
+I don't know horse.
+I don't know shark.
+I don't know dolphin.
+I don't know seal.
+I don't know turtle.
+I don't know deer.
+I don't know cow.
+I don't know rabbit.
+I don't know goat.
+I don't know chicken.
+I don't know duck.
+I don't know bee.
+I don't know fish.
+I don't know dove.
+I don't know bird.
+I don't know hawk.
+I don't know fox.
+I don't know gorilla.
+I don't know bat.
+I don't know monkey.
+I don't know frog.
+I don't know lizard.
+I don't know bear.
+I don't know wolf.
+I don't know whale.
+I don't know snake.
+I don't know kangaroo.
+I don't know squirrel.
+I don't know panda.
+I don't know mouse.
+I don't know koala.
+I don't know sheep.
+I don't know crocodile.
+I don't know zebra.
+I don't know swan.
+I don't know apple, and apple is a fruit.
+apple is a fruit.
+I don't know banana, and banana is a fruit.
+banana is a fruit.
+I don't know coconut, and coconut is a fruit.
+coconut is a fruit.
+I don't know lemon, and lemon is a fruit.
+lemon is a fruit.
+I don't know mango, and mango is a fruit.
+mango is a fruit.
+I don't know watermelon, and watermelon is a fruit.
+watermelon is a fruit.
+I don't know olive, and olive is a fruit.
+olive is a fruit.
+I don't know orange, and orange is a fruit.
+orange is a fruit.
+I don't know peach, and peach is a fruit.
+peach is a fruit.
+I don't know pear, and pear is a fruit.
+pear is a fruit.
+I don't know tomato, and tomato is a fruit.
+tomato is a fruit.
+I don't know strawberry, and strawberry is a fruit.
+strawberry is a fruit.
+I don't know grape, and grape is a fruit.
+grape is a fruit.
+I don't know cherry, and cherry is a fruit.
+cherry is a fruit.
+I don't know broccoli, and broccoli is a vegetable.
+broccoli is a vegetable.
+I don't know carrot, and carrot is a vegetable.
+carrot is a vegetable.
+I don't know cabbage, and cabbage is a vegetable.
+cabbage is a vegetable.
+I don't know mushroom, and mushroom is a vegetable.
+mushroom is a vegetable.
+I don't know pepper, and pepper is a vegetable.
+pepper is a vegetable.
+I don't know pumpkin, and pumpkin is a vegetable.
+pumpkin is a vegetable.
+I don't know onion, and onion is a vegetable.
+onion is a vegetable.
+I don't know garlic, and garlic is a vegetable.
+garlic is a vegetable.
+I don't know corn, and corn is a vegetable.
+corn is a vegetable.
+I don't know potato, and potato is a vegetable.
+potato is a vegetable.
+I don't know cucumber, and cucumber is a vegetable.
+cucumber is a vegetable.
+I don't know pea, and pea is a vegetable.
+pea is a vegetable.
+I don't know cat, and cat is an animal.
+cat is a animal.
+I don't know dog, and dog is an animal.
+dog is a animal.
+I don't know elephant, and elephant is an animal.
+elephant is a animal.
+I don't know tiger, and tiger is an animal.
+tiger is a animal.
+I don't know lion, and lion is an animal.
+lion is a animal.
+I don't know pig, and pig is an animal.
+pig is a animal.
+I don't know horse, and horse is an animal.
+horse is a animal.
+I don't know shark, and shark is an animal.
+shark is a animal.
+I don't know dolphin, and dolphin is an animal.
+dolphin is a animal.
+I don't know seal, and seal is an animal.
+seal is a animal.
+I don't know turtle, and turtle is an animal.
+turtle is a animal.
+I don't know deer, and deer is an animal.
+deer is a animal.
+I don't know cow, and cow is an animal.
+cow is a animal.
+I don't know rabbit, and rabbit is an animal.
+rabbit is a animal.
+I don't know goat, and goat is an animal.
+goat is a animal.
+I don't know chicken, and chicken is an animal.
+chicken is a animal.
+I don't know duck, and duck is an animal.
+duck is a animal.
+I don't know bee, and bee is an animal.
+bee is a animal.
+I don't know fish, and fish is an animal.
+fish is a animal.
+I don't know dove, and dove is an animal.
+dove is a animal.
+I don't know bird, and bird is an animal.
+bird is a animal.
+I don't know hawk, and hawk is an animal.
+hawk is a animal.
+I don't know fox, and fox is an animal.
+fox is a animal.
+I don't know gorilla, and gorilla is an animal.
+gorilla is a animal.
+I don't know bat, and bat is an animal.
+bat is a animal.
+I don't know monkey, and monkey is an animal.
+monkey is a animal.
+I don't know frog, and frog is an animal.
+frog is a animal.
+I don't know lizard, and lizard is an animal.
+lizard is a animal.
+I don't know bear, and bear is an animal.
+bear is a animal.
+I don't know wolf, and wolf is an animal.
+wolf is a animal.
+I don't know whale, and whale is an animal.
+whale is a animal.
+I don't know snake, and snake is an animal.
+snake is a animal.
+I don't know kangaroo, and kangaroo is an animal.
+kangaroo is a animal.
+I don't know squirrel, and squirrel is an animal.
+squirrel is a animal.
+I don't know panda, and panda is an animal.
+panda is a animal.
+I don't know mouse, and mouse is an animal.
+mouse is a animal.
+I don't know koala, and koala is an animal.
+koala is a animal.
+I don't know sheep, and sheep is an animal.
+sheep is a animal.
+I don't know crocodile, and crocodile is an animal.
+crocodile is a animal.
+I don't know zebra, and zebra is an animal.
+zebra is a animal.
+I don't know swan, and swan is an animal.
+swan is a animal.

@@ -37,6 +37,36 @@ class SentenceLoader(object):
 
         pickle.dump(self, open(source_paths[0] + ".sentenceloader", "wb"))
 
+    def src_sentence_matrix(self, sentence: str) -> np.array:
+        if len(self.src_word2vec.wv.key_to_index) == 0:
+            print("src_word2vec not trained !")
+            return ""
+        if not sentence.startswith("[START]"):
+            sentence = "[START] " + sentence
+        if not sentence.endswith("[END]"):
+            sentence = sentence + "[END]"
+        matrix = []
+        for word in sentence.split():
+            matrix.append(self.src_word2vec.wv[word])
+        if len(matrix) < self.max_sentence_len:
+            for _ in range(self.max_sentence_len - len(matrix)):
+                matrix.append([0] * self.word_vector_size)
+        return np.array([matrix])
+
+    def tgt_sentence_matrix(self, sentence: str) -> np.array:
+        if len(self.tgt_word2vec.wv.key_to_index) == 0:
+            print("tgt_word2vec not trained !")
+            return ""
+        if not sentence.startswith("[START]"):
+            sentence = "[START] " + sentence
+        if not sentence.endswith("[END]"):
+            sentence = sentence + "[END]"
+        matrix = []
+        for word in sentence.split():
+            matrix.append(self.tgt_word2vec.wv[word])
+        return np.array(matrix)
+
+
     def __iter__(self) -> [np.array, np.array]:
         src_file = open(self.src_segmented_paths[self.idx], "r", encoding="utf-8")
         tgt_file = open(self.tgt_segmented_paths[self.idx], "r", encoding="utf-8")
