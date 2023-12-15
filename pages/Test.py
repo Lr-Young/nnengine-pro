@@ -10,6 +10,11 @@ from lightGE.utils import SGD, Trainer
 
 import logging
 
+# -- Set page config
+pagetitle = 'nnengine-Test'
+
+st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
+
 # 创建一个空列表来存储日志消息
 log_messages = []
 
@@ -118,7 +123,7 @@ with st.sidebar:
     checked = st.button(':sparkles: :rainbow[Start Train]')
 
 
-st.title("模型训练：")
+st.title("模型训练")
 
 if checked:
     start = True
