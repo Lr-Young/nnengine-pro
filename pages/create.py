@@ -3,6 +3,13 @@ import streamlit as st
 import json
 # Store the initial value of widgets in session state
 
+# -- Set page config
+pagetitle = 'nnengine-create'
+
+st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
+
+st.title("创建")
+
 if "data" not in st.session_state:
     st.session_state.data  =[
          

@@ -13,6 +13,10 @@ MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 check_eval = False
 uploaded_file = None
 
+# -- Set page config
+pagetitle = 'nnengine-Mnist'
+
+st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
 
 def evaluate(model, dataset):
     model.eval()
@@ -47,6 +51,8 @@ with st.sidebar:
         uploaded_file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg"])
 
         check_eval = st.button(':sparkles: :rainbow[开始预测]')
+
+st.title("Minist")
 
 if check_train:
     start = True

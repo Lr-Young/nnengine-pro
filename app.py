@@ -8,7 +8,7 @@ apptitle = 'nnengine-pro'
 st.set_page_config(page_title=apptitle, page_icon=":eyeglasses:")
 
 # Title the app
-st.title('神经网络引擎框架')
+st.title(':bulb: 神经网络引擎框架')
 
 st.subheader(':green[Finished]')
 st.markdown("""

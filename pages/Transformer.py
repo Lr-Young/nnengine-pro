@@ -15,6 +15,11 @@ check_eval = False
 uploaded_file = None
 global optimizer_adam
 
+# -- Set page config
+pagetitle = 'nnengine-Transformer'
+
+st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
+
 with st.sidebar:
     tab_train, tab_eval = st.tabs(["模型训练", "模型预测"])
     with tab_train:
@@ -35,6 +40,8 @@ with st.sidebar:
         # uploaded_file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg"])
         input_text = st.text_input('**输入要预测的语句**', placeholder="Type text...")
         check_eval = st.button(':sparkles: :rainbow[开始预测]')
+
+st.title("Transformer")
 
 if check_train:
     start = True
