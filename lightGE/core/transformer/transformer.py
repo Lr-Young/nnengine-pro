@@ -15,7 +15,7 @@ from lightGE.data.sentenceloader import SentenceLoader
 
 
 class Transformer(Model):
-    def __init__(self, encoder_block=3, decoder_block=3, batch=8, sentence_len=5, n_inputs=512, n_heads=2,
+    def __init__(self, encoder_block=6, decoder_block=6, batch=8, sentence_len=5, n_inputs=512, n_heads=2,
                  hidden_feedforward=2048, vocab_len=1000):
         """
         :param encoder_block:           Encoder模块中Encoder Block的个数
