@@ -5,105 +5,292 @@ import json
 
 if "data" not in st.session_state:
     st.session_state.data  =[
-        
-        
+         
     ]
 
-if "row" not in st.session_state:
-    st.session_state.row = 0
-#if "tmp" not in st.session_state:
+name_dict = {
+    "Linear":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "n_outputs":"输出维度",
+        
+    },
+    "Conv2d":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "n_outputs":"输出维度",
+        "filter_size":"卷积核大小",
+        "stride":"步长",
+        "padding":"填充",
+        "bias":"是否加上偏置矩阵"
+    },
+    "MaxPool2d":{
+        "type":"类型",
+        "filter_size":"池化核大小",
+        "stride":"步长",
+        "padding":"填充",
+        
+    },
+    "AvgPool2d":{
+        "type":"类型",
+        "filter_size":"池化核大小",
+        "stride":"步长",
+        "padding":"填充",
+        
+    },
+    "LSTM":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "n_outputs":"输出维度",
+        
+    },
+    "Tanh":{
+        "type":"类型"
+    },
+    "Sigmoid":{
+        "type":"类型"
+    },
+    "Relu":{
+        "type":"类型"
+    },
+    "BatchNorm1d":{
+        "type":"类型",
+        "n_inputs":"输入维度"
+    },
+    "BatchNorm2d":{
+        "type":"类型",
+        "n_inputs":"输入维度"
+    },
+    "Dropout":{
+        "type":"类型",
+        "p":"丢弃率"
+    },
+    "Dropout2d":{
+        "type":"类型",
+        "p":"丢弃率"
+    },
+    "MNIST":{
+        "type":"类型",
+    },
+    "SelfAttention":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "n_outputs":"输出维度",
+        "mask":"是否使用mask"
+    },
+    "MultiAttention":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "n_outputs":"输出维度",
+        "mask":"是否使用mask"
+    },
+    "AddNorm":{
+        "type":"类型",
+        "sentence_len":"句子长度",
+        "n_inputs":"输入维度"
+    },
+    "FeedForward":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "ndrop_prob":"丢弃率"
+    },
+    "PositionEmbedding":{
+        "type":"类型",
+        "embedding_len":"嵌入长度",
+        "sentence_len":"句子长度"
+    },
+    "EncoderBlock":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "sentence_len":"句子长度",
+        "n_heads":"多头自注意力头数",
+        "batch":"批处理大小",
+        "hidden_feedforward":"feedforward中间隐藏层的个数",
+        "ndrop_prob":"丢弃率"
+    },
+    "Encoder":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "sentence_len":"句子长度",
+        "n_heads":"多头自注意力头数",
+        "batch":"批处理大小",
+        "hidden_feedforward":"feedforward中间隐藏层的个数",
+        "ndrop_prob":"丢弃率",
+        "block_num":"block的个数"
+    },
+    "DecoderBlock":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "sentence_len":"句子长度",
+        "n_heads":"多头自注意力头数",
+        "batch":"批处理大小",
+        "hidden_feedforward":"feedforward中间隐藏层的个数",
+        "ndrop_prob":"丢弃率"
+    },
+    "Decoder":{
+        "type":"类型",
+        "n_inputs":"输入维度",
+        "sentence_len":"句子长度",
+        "n_heads":"多头自注意力头数",
+        "batch":"批处理大小",
+        "hidden_feedforward":"feedforward中间隐藏层的个数",
+        "ndrop_prob":"丢弃率",
+        "block_num":"block的个数"
+    },
+    "Transformer":{
+        "type":"类型",
+        "encoder_block":"encoder块的个数",
+        "decoder_block":"decoder块的个数",
+        "batch":"批处理大小",
+        
+        "sentence_len":"句子长度",
+        "n_inputs":"输入维度",
+        "n_heads":"多头自注意力头数",
+        
+        "hidden_feedforward":"feedforward中间隐藏层的个数",
+        "vocab_len":"单词表的大小"
+    },
+    
+    
+}
+    
+init_val = {
+    "Conv2d":{
+        "stride":1,
+        "padding":0,
+        "bias":1
+    },
+    "MaxPool2d":{
+        "stride":0,
+        "padding":0,
+    },
+    "AvgPool2d":{
+        "stride":0,
+        "padding":0,
+    },
+    "Dropout":{
+        "p":"0.5"
+    },
+    "Dropout2d":{
+        "p":"0.5"
+    },
+    "SelfAttention":{
+        "mask":0
+    },
+    "MultiAttention":{
+        "mask":0
+    },
+    "FeedForward":{
+        "ndrop_prob":"1"
+    },
+    "Transformer":{
+        "encoder_block":"3",
+        "decoder_block":"5",
+        "batch":"8",
+        
+        "sentence_len":"5",
+        "n_inputs":"512",
+        "n_heads":"2",
+        
+        "hidden_feedforward":"2048",
+        "vocab_len":"1000"
+    }
+}
+
+is_bool = {
+    "Conv2d":["bias"],
+    "SelfAttention":["mask"],
+    "MultiAttention":["mask"],
+}
+
+
     
 
 
 def plus_one():
-    
-    st.session_state.row += 1
-    st.session_state.data.append(st.session_state.tmp.copy())
-    
+    flag = 0
+    for key in st.session_state.tmp:
+        if st.session_state.tmp[key] == None:
+            flag = 1
+    if flag:
+        st.warning('请配置所有必要参数', icon="⚠️")
+    else:
+        st.session_state.data.append(st.session_state.tmp.copy())
+        st.session_state.tmp = {}
     return
 
 def save():
     with open("./config.json", "w") as file:
-        json.dump(st.session_state.data, file, ensure_ascii=False)
+        json.dump(st.session_state.data, file, ensure_ascii=False,indent='\t')
 
+def _delete(i):
+    st.session_state.data.pop(i)
 
-if "visibility" not in st.session_state:
-    st.session_state.visibility = "visible"
-    st.session_state.disabled = False
+def set_param(key, value):
+    st.session_state.tmp[key] = value
 
-
+names = []
+for key in name_dict:
+    names.append(key)
+    
 type = st.selectbox(
     '选择要添加的类型',
-    ('全连接层', '卷积层'))
+    names)
 if type:
-    if(type=="全连接层"):
-        st.session_state.tmp = {"类型": "全连接层", "参数1": 4, "参数2": True}
-    if(type=="卷积层"):
-        st.session_state.tmp = {"类型": "卷积层", "参数1": 4, "参数2": True, "参数3":10}
-col1, col2 = st.columns(2)
-if(type == '全连接层'):
-    with st.form("全连接层"):
-        st.write("全连接层")
-        
-        with col1:
-            
-            param1 = st.text_input(
-                
-                "参数1",
-                key="参数1",
-            )
-            param2 = st.text_input(
-             
-                "参数2",
-                key="参数2",
-            )
-            if param1:
-                st.session_state.tmp["参数1"] = param1
-            if param2:
-                st.session_state.tmp["参数2"] = param2
-        
-            
-            
-            # Every form must have a submit button.
-        submitted = st.form_submit_button("确认")
-        if submitted:
-            plus_one()
-     
-if(type == '卷积层'):
-    with st.form("卷积层"):
-        st.write("卷积层")
-        
-        with col1:
-            
-            param1 = st.text_input(
-                
-                "参数1",
-                key="参数1",
-            )
-            param2 = st.text_input(
-             
-                "参数2",
-                key="参数2",
-            )
-            if param1:
-                st.session_state.tmp["参数1"] = param1
-            if param2:
-                st.session_state.tmp["参数2"] = param2
-        with col2:
-            param3 = st.text_input(
-                "参数3",
-                key="参数3",
-            )
-            if param3:
-                st.session_state.tmp["参数3"] = param3
-            
-            
-            # Every form must have a submit button.
-        submitted = st.form_submit_button("确认")
-        if submitted:
-            plus_one()
-           
+    _tmp = {}
+    for key in name_dict[type]:
+        if type in init_val and key in init_val[type]:
+            _tmp[key] = init_val[type][key]
+        elif key == "type":
+            _tmp[key] = type
+        else:
+            _tmp[key] = 0
+    st.session_state.tmp = _tmp.copy()
 
-st.dataframe(data=st.session_state.data)
-st.json(st.session_state.data)
+if type:
+    with st.form("Linear",border=False):
+        for _key in name_dict[type]:
+            if _key == "type":
+                continue
+            if type in init_val and _key in init_val[type]:
+                _value = init_val[type][_key]
+            else :
+                _value = None
+            if type in is_bool and _key in is_bool[type]:
+                st.session_state.tmp[_key] = st.checkbox(
+                    name_dict[type][_key],
+                    key=_key,
+                    value=_value 
+                )
+            else:
+                st.session_state.tmp[_key] = st.text_input(
+                        name_dict[type][_key],
+                        key=_key,
+                        value=_value 
+                    )
+        submitted = st.form_submit_button("确认")
+        if submitted:
+            plus_one()
+
+
+
+
+named_data = []  
+for item in st.session_state.data:
+    tmp = {}
+    for key in item:
+        if key in name_dict[item["type"]]:
+            tmp[name_dict[item["type"]][key]] = item[key]
+        else:
+            tmp[key] = item[key]
+    named_data.append(tmp)
+
+
+
+for i in range(len(st.session_state.data)):
+    with st.container(border=True):
+        st.dataframe(data=named_data[i],use_container_width=True)
+        st.button("删除",on_click=_delete,args=[i],key="delete"+str(i))
+       
+#st.json(st.session_state.data)
 st.button("完成", type="primary",on_click=save)
