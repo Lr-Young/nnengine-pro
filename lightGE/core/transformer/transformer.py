@@ -48,7 +48,7 @@ class Transformer(Model):
         x: Tensor = self.linear(x)
         return x.softmax()
 
-    def predict(self, inputs, **kwargs) -> list:
+    def predict(self, inputs, **kwargs) -> str:
         """
         :param inputs: [sentence_len, n_inputs]
         :param kwargs: {"len": src_len}
@@ -67,18 +67,19 @@ class Transformer(Model):
         tgt_len = [1]
         src = src + self.positionalEmbedding.forward(None)
         encoders_output = self.encoder(src, src_len)
-
+        out = ""
         while next_token != "[END]":
             x = self.decoder(encoders_output, tgt, src_len, tgt_len)
             x: Tensor = self.linear(x)
             next_token = sentence_loader.tgt_word2vec.wv.index_to_key[np.argmax(x.softmax().data[0][tgt_len[0] - 1])]
+            out += next_token
             print(next_token + " ", end="")
             if tgt_len[0] < sentence_loader.max_sentence_len:
                 tgt.data[0][tgt_len[0]] = sentence_loader.tgt_word2vec.wv[next_token]
                 tgt_len[0] += 1
             else:
                 break
-
+        return out
 
 
 def predict(english, sentence_loader_path, model_path):
@@ -93,13 +94,13 @@ def predict(english, sentence_loader_path, model_path):
                             else [0 for _ in range(sentence_loader.word_vector_size)]] for i in
                            range(sentence_loader.max_sentence_len)]
                           ).reshape(1, sentence_loader.max_sentence_len, -1), autograd=False)
-    m.predict(src, len=src_len, sentence_loader=sentence_loader)
-    return
+    out = m.predict(src, len=src_len, sentence_loader=sentence_loader)
+    return out
 
 
 if __name__ == '__main__':
     english = input()
-    predict(english, "../../../res/simple_translation/simple_translation_en.txt.sentenceloader",
+    out = predict(english, "../../../res/simple_translation/simple_translation_en.txt.sentenceloader",
             "../../../tmp/translation_simple.pkl")
     sys.exit(0)
     batch = 10

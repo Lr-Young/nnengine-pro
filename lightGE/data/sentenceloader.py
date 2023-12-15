@@ -7,13 +7,14 @@ import pickle
 
 class SentenceLoader(object):
     def __init__(self, word_vector_size=512):
+        self.batch_num = None
         self.batch_size = None
         self.word_vector_size = word_vector_size
         self.src_word2vec: word2vec.Word2Vec = word2vec.Word2Vec(vector_size=self.word_vector_size, min_count=1)
         self.tgt_word2vec: word2vec.Word2Vec = word2vec.Word2Vec(vector_size=self.word_vector_size, min_count=1)
         self.src_segmented_paths: list[str] = []
         self.tgt_segmented_paths: list[str] = []
-        self.sentence_nums: list[str] = []
+        self.sentence_nums: list[int] = []
         self.src_max_sentence_len: int = 0
         self.tgt_max_sentence_len: int = 0
         self.max_sentence_len: int = 0
@@ -118,6 +119,7 @@ class SentenceLoader(object):
     def config(self, is_train: bool = True, batch_size=10):
         self.idx = 0 if is_train else 1
         self.batch_size = batch_size
+        self.batch_num = int(self.sentence_nums[self.idx] / self.batch_size)
         return self
 
 

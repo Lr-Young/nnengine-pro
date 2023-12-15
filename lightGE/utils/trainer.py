@@ -45,7 +45,7 @@ class Trainer(object):
         for epoch_idx in range(self.epochs):
             st.write(f"Epoch: {epoch_idx}")
             train_loss = self._train_epoch(train_dataloader, epoch_idx)
-            eval_loss = self._eval_epoch(eval_dataloader)
+            eval_loss = self._eval_epoch(eval_dataloader, epoch_idx)
             self.arr_train_loss.append(train_loss)
             self.arr_eval_loss.append(eval_loss)
             if self.sche is not None:
@@ -68,39 +68,43 @@ class Trainer(object):
 
         bar = tqdm(train_dataloader)
         batch_idx = 0
-        process_bar = st.progress(0, text="Batch")
+        text_output = st.empty()
+        process_bar = st.progress(0)
         for batch_x, batch_y in bar:
-            # process_bar.progress(int (100 * batch_idx / train_dataloader.batch_num))
-            batch_idx = self._train_batch(batch_idx, batch_x, batch_y, train_dataloader, losses, bar, epoch_idx)
+            batch_idx += 1
+            y_truth = Tensor(batch_y, autograd=False)
+            if self.transformer is True:
+                y_pred = self.m(self._get_batch_x_tensor(batch_x[0]), lens=batch_x[1])
+            else:
+                y_pred = self.m(self._get_batch_x_tensor(batch_x))
+            loss: Tensor = self.lf(y_pred, y_truth)
+            loss.backward()
+            self.opt.step()
+            losses.append(loss.data)
+
+            description = "Epoch: {} ".format(epoch_idx) + \
+                          "Batch: {}/{} ".format(batch_idx, len(train_dataloader)) + \
+                          "Training loss: {} ".format(np.mean(losses)) + \
+                          "lr: {} ".format(self.opt.lr) + \
+                          "step: {} ".format(self.opt.t)
+
+            bar.set_description(description)
+
+            TcGraph.Clear()
+            gc.collect()
+
+            text_output.text(description)
+            process_bar.progress(int(100 * batch_idx / train_dataloader.batch_num))
+        logging.info("Epoch:{}, Training loss: {}".format(epoch_idx, np.mean(losses)))
         return np.mean(losses)
 
-    # @profile()
-    def _train_batch(self, batch_idx, batch_x, batch_y, train_dataloader, losses, bar, epoch_idx):
-        batch_idx += 1
-        y_truth = Tensor(batch_y, autograd=False)
-        if self.transformer is True:
-            y_pred = self.m(self._get_batch_x_tensor(batch_x[0]), lens=batch_x[1])
-        else:
-            y_pred = self.m(self._get_batch_x_tensor(batch_x))
-        loss: Tensor = self.lf(y_pred, y_truth)
-        loss.backward()
-        self.opt.step()
-        losses.append(loss.data)
-
-        bar.set_description("Epoch: {} ".format(epoch_idx) +
-                            "Batch: {}/{} ".format(batch_idx, len(train_dataloader)) +
-                            'Training loss: {} '.format(np.mean(losses)) +
-                            'lr: {} '.format(self.opt.lr) +
-                            'step: {} '.format(self.opt.t))
-        TcGraph.Clear()
-        gc.collect()
-        return batch_idx
-
-    def _eval_epoch(self, eval_dataloader):
+    def _eval_epoch(self, eval_dataloader, epoch_idx):
         self.m.eval()
         losses = []
         bar = tqdm(eval_dataloader)
         batch_idx = 0
+        text_output = st.empty()
+        process_bar = st.progress(0)
         for batch_x, batch_y in bar:
             batch_idx += 1
             y_truth = Tensor(batch_y, autograd=False)
@@ -111,11 +115,16 @@ class Trainer(object):
             loss: Tensor = self.lf(y_pred, y_truth)
             losses.append(loss.data)
 
-            bar.set_description("Evaluation: Batch: {}/{} ".format(batch_idx, len(eval_dataloader)) +
-                                'loss: {} '.format(np.mean(losses)))
+            description = "Epoch: {} ".format(epoch_idx) + \
+                          "Evaluation: Batch: {}/{} ".format(batch_idx, len(eval_dataloader)) + \
+                          'loss: {} '.format(np.mean(losses))
+
+            bar.set_description(description)
+            text_output.text(description)
+            process_bar.progress(int(100 * batch_idx / eval_dataloader.batch_num))
             TcGraph.Clear()
             gc.collect()
-        logging.info("Validation loss: {}".format(np.mean(losses)), )
+        logging.info("Epoch:{}, Validation loss: {}".format(epoch_idx, np.mean(losses)))
 
         return np.mean(losses)
 
