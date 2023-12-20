@@ -1,12 +1,8 @@
-import numpy as np
-import tqdm
 import streamlit as st
 import copy
-from PIL import Image
-from config import Config
 from lightGE.data.sentenceloader import SentenceLoader
 from lightGE.core.transformer.transformer import Transformer, predict
-from lightGE.utils.optimizer import Adam, SGD
+from lightGE.utils.optimizer import Adam
 from lightGE.utils.trainer import Trainer
 from lightGE.utils.loss import multi_classification_cross_entropy_loss
 

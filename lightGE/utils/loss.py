@@ -43,11 +43,14 @@ def multi_classification_cross_entropy_loss(pred: Tensor, target: Tensor) -> Ten
             tgt_len.append(zero_rows[0])
     return (-target * pred.log()).sum((0, 1, 2)) / Tensor(np.array(sum(tgt_len)), autograd=False)
 
+
 def rmseLoss(pred: Tensor, target: Tensor) -> Tensor:
     return mseLoss(pred, target).sqrt()
 
+
 def mbeLoss(pred: Tensor, target: Tensor) -> Tensor:
     return (pred - target).sum(0)
+
 
 def hingeLoss(pred: Tensor, target: Tensor) -> Tensor:
     '''
@@ -57,6 +60,7 @@ def hingeLoss(pred: Tensor, target: Tensor) -> Tensor:
     '''
     I = Tensor(np.ones(pred.shape), autograd = False)
     return (I - pred * target).relu().sum(0)
+
 
 def multi_classification_kld(pred: Tensor, target: Tensor) -> Tensor:
     """
@@ -72,6 +76,7 @@ def multi_classification_kld(pred: Tensor, target: Tensor) -> Tensor:
         else:
             tgt_len.append(zero_rows[0])
     return (-target * (target / pred).log()).sum((0, 1, 2)) / Tensor(np.array(sum(tgt_len)), autograd=False)
+
 
 class LossFuncFactory:
     def __init__(self):

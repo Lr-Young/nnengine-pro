@@ -26,3 +26,6 @@ class MNIST(Model):
         x = self.fc1(x)
         x = self.fc2(x)
         return x.softmax().log()
+
+    def predict(self, input: Tensor):
+        return self.forward(input)

@@ -1,16 +1,17 @@
 import numpy as np
 import tqdm
-import matplotlib.pyplot as plt
 import streamlit as st
 from PIL import Image
-from config import Config
-from lightGE.core import Tensor, MNIST
+
+from lightGE.compoment.controller_compoment import Controller_Compoment
+from lightGE.utils.trainer_config import Trainer_Config
+from lightGE.core import Tensor
 from lightGE.data import DataLoader
 from lightGE.data.mnist import MnistDataset
-from lightGE.utils import SGD, Trainer, nll_loss
+from lightGE.utils import Trainer
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
-check_eval = False
+check_predict = False
 uploaded_file = None
 
 # -- Set page config
@@ -18,31 +19,19 @@ pagetitle = 'nnengine-Mnist'
 
 st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
 
-def evaluate(model, dataset):
-    model.eval()
-    dataloader = DataLoader(dataset, batch_size=128, shuffle=False)
-    correct = 0
-    bar = tqdm.tqdm(dataloader)
-    i = 0
-    for x, y in bar:
-        y_pred = model(Tensor(x))
-        y_pred = np.argmax(y_pred.data, axis=1)
-        y = np.argmax(y.data, axis=1)
-        correct += np.sum(y_pred == y)
-        i += 128
-        bar.set_description("acc: {}".format(correct / i))
-    return correct / len(dataset)
-
-
 with st.sidebar:
     tab_train, tab_eval = st.tabs(["模型训练", "模型预测"])
     with tab_train:
+        dataset = "MnistDataset"
+        model = "MNIST"
+
         dataDir = st.text_input('**数据路径：**', value="./res/mnist/", placeholder="Type dataset path...")
         epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
         batch = st.number_input("**选择batch大小:**", value=10, placeholder="Type a number...")
         optimizer = st.selectbox('**选择优化器:**', ('SGD', 'Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
         loss_func = st.selectbox('**选择损失函数:**', ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
                                  help='这里是一些建议')
+        cache_path = 'tmp/mnist.pkl'
         save_model = st.checkbox('*Save the model*')
         check_train = st.button(':sparkles: :rainbow[Start Train]')
 
@@ -50,26 +39,21 @@ with st.sidebar:
         st.header("模型预测")
         uploaded_file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg"])
 
-        check_eval = st.button(':sparkles: :rainbow[开始预测]')
+        check_predict = st.button(':sparkles: :rainbow[开始预测]')
 
 st.title("Minist")
 
 if check_train:
     start = True
-    config = Config(dataset='MnistDataset', dataDir=dataDir, model='MNIST', epochs=epochs, optimizer=optimizer,
-                    loss=loss_func, batch=batch)
-    mnist_dataset = config.dataset
-    m = config.model
-    trainer = config.trainer
-
-    train_dataset, eval_dataset = mnist_dataset.split(0.7)
-    trainer.train(DataLoader(train_dataset, trainer.batch_size), DataLoader(eval_dataset, trainer.batch_size))
+    controller_compoment = Controller_Compoment(dataset=dataset, dataDir=dataDir, model=model, epochs=epochs,
+                                                optimizer=optimizer,
+                                                loss=loss_func, batch=batch, cache_path=cache_path)
+    controller_compoment.exec_train()
     end = True
-    evaluate(trainer.m, eval_dataset)
 
-if check_eval:
-    cache_path = 'tmp/mnist.pkl'
-    trainer = Trainer(load_path=cache_path)
+if check_predict:
+    load_path = 'tmp/mnist.pkl'
+    controller_compoment = Controller_Compoment(load_path=load_path)
     mnist_dataset = MnistDataset()
     mnist_dataset.load_data('./res/mnist/')
     train_dataset, eval_dataset = mnist_dataset.split(0.9)
@@ -89,7 +73,7 @@ if check_eval:
             img_tensor = Tensor(img_array.reshape(1, 1, 28, 28))  # 添加额外的批处理和通道维度
 
             # 进行预测
-            y_pred = trainer.m(img_tensor)
+            y_pred = controller_compoment.exec_predict(img_tensor)
             y_pred = np.argmax(y_pred.data, axis=1)[0]
 
             # 显示预测结果

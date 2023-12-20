@@ -14,11 +14,11 @@ if __name__ == "__main__":
     batch = 100
 
     sentence_loader = SentenceLoader(word_vector_size=word_vector_size)
-    # sentence_loader.load_sentences(
-    # ['res/simple_translation/simple_translation_en.txt', 'res/simple_translation/val_simple_translation_en.txt'],
-    # ['res/simple_translation/simple_translation_zh.txt', 'res/simple_translation/val_simple_translation_zh.txt'])
-    sentence_loader.load_sentences(["res/WMT18/WMT18-news-commentary-en.txt", "res/WMT18/WMT18-news-commentary-en.txt"],
-                                   ["res/WMT18/WMT18-news-commentary-zh.txt", "res/WMT18/WMT18-news-commentary-zh.txt"])
+    sentence_loader.load_sentences(
+        ['res/simple_translation/simple_translation_en.txt', 'res/simple_translation/val_simple_translation_en.txt'],
+        ['res/simple_translation/simple_translation_zh.txt', 'res/simple_translation/val_simple_translation_zh.txt'])
+    # sentence_loader.load_sentences(["res/WMT18/WMT18-news-commentary-en.txt", "res/WMT18/WMT18-news-commentary-en.txt"],
+    #                                ["res/WMT18/WMT18-news-commentary-zh.txt", "res/WMT18/WMT18-news-commentary-zh.txt"])
 
     train_sentence_loader = copy.deepcopy(sentence_loader).config(True, batch_size=batch)
     eval_sentence_loader = copy.deepcopy(sentence_loader).config(False, batch_size=batch)
