@@ -255,7 +255,7 @@ if type:
     st.session_state.tmp = _tmp.copy()
 
 if type:
-    with st.form("Linear",border=False):
+    with st.form("Linear"):
         for _key in name_dict[type]:
             if _key == "type":
                 continue
@@ -295,7 +295,7 @@ for item in st.session_state.data:
 
 
 for i in range(len(st.session_state.data)):
-    with st.container(border=True):
+    with st.container():
         st.dataframe(data=named_data[i],use_container_width=True)
         st.button("删除",on_click=_delete,args=[i],key="delete"+str(i))
        
