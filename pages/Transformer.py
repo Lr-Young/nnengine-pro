@@ -22,9 +22,9 @@ with st.sidebar:
         dataDir = st.text_input('**数据路径：**', value="./res/mnist/", placeholder="Type dataset path...")
         epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
         batch = st.number_input("**选择batch大小:**", value=100, placeholder="Type a number...")
-        word_vector_size = st.number_input("**选择word_vector_size大小:**", value=128, placeholder="Type a number...")
-        n_heads = st.number_input("**选择n_heads大小:**", value=100, placeholder="Type a number...")
-        optimizer = st.selectbox('**选择优化器:**', ('SGD', 'Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
+        word_vector_size = st.number_input("**选择word_vector_size大小:**", value=512, placeholder="Type a number...")
+        n_heads = st.number_input("**选择n_heads大小:**", value=8, placeholder="Type a number...")
+        optimizer = st.selectbox('**选择优化器:**', ('Adam', 'SGD', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
         loss_func = st.selectbox('**选择损失函数:**',
                                  ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
                                  help='这里是一些建议')
@@ -49,14 +49,17 @@ if check_train:
     train_sentence_loader = copy.deepcopy(sentence_loader).config(True, batch_size=batch)
     eval_sentence_loader = copy.deepcopy(sentence_loader).config(False, batch_size=batch)
 
-    model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len, n_inputs=word_vector_size,
+    model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len,
+                        n_inputs=word_vector_size,
                         n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index),
-                        hidden_feedforward=256)
-    if optimizer == 'optimizer':
-        optimizer_adam = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
-                              warmup_step=400)
-    model_save_path = "tmp/translation_simple.pkl"
-    trainer = Trainer(model=model, optimizer=optimizer_adam, loss_fun=multi_classification_cross_entropy_loss,
+                        hidden_feedforward=2048)
+    optimizer_adam = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
+                     warmup_step=400)
+    if optimizer == 'Adam':
+        optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
+                         warmup_step=400)
+    model_save_path = "tmp/WMT18_model.pkl"
+    trainer = Trainer(model=model, optimizer=optimizer, loss_fun=multi_classification_cross_entropy_loss,
                       transformer=True,
                       config={
                           'batch_size': batch,
@@ -64,7 +67,6 @@ if check_train:
                           'shuffle': False,
                           'save_path': model_save_path
                       })
-
     trainer.train(train_sentence_loader, eval_sentence_loader)
     trainer.save_img()
     end = True
