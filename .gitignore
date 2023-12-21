@@ -28,3 +28,4 @@ tmp/*.pkl
 ### Token ###
 *.sentenceloader
 *.segmented
+config.json
