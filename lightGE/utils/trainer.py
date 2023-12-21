@@ -38,7 +38,7 @@ class Trainer(object):
             self.shuffle = config['shuffle']
             self.save_path = config['save_path']
             self.transformer = transformer
-
+            self.arr_lr = []
     def train(self, train_dataloader, eval_dataloader):
 
         min_eval_loss, best_epoch = float('inf'), 0
@@ -48,6 +48,7 @@ class Trainer(object):
             eval_loss = self._eval_epoch(eval_dataloader, epoch_idx)
             self.arr_train_loss.append(train_loss)
             self.arr_eval_loss.append(eval_loss)
+            self.arr_lr.append(self.opt.lr)
             if self.sche is not None:
                 self.sche.step(eval_loss)
 
