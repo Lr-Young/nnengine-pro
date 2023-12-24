@@ -29,7 +29,8 @@ with st.sidebar:
         epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
         batch = st.number_input("**选择batch大小:**", value=10, placeholder="Type a number...")
         optimizer = st.selectbox('**选择优化器:**', ('SGD', 'Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
-        loss_func = st.selectbox('**选择损失函数:**', ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
+        loss_func = st.selectbox('**选择损失函数:**',
+                                 ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
                                  help='这里是一些建议')
         cache_path = 'tmp/mnist.pkl'
         save_model = st.checkbox('*Save the model*')
@@ -70,19 +71,23 @@ if check_predict:
             image = Image.open(uploaded_file).convert('L')  # 转换为灰度图像
             image = image.resize((28, 28))  # 调整大小
             img_array = np.array(image) / 255.0  # 归一化
-
-            # 显示上传的图片
-            st.image(image, caption="上传的图片", use_column_width=True)
-
-            # 将图片转换为模型需要的格式
+            col_pic, col_res = st.columns(2)
+            with col_pic:
+                con1 = st.container(border=True)
+                with con1:
+                    st.header("图片内容")
+                    # 显示上传的图片
+                    st.image(image, caption="上传的图片", use_column_width=True)
+                # 将图片转换为模型需要的格式
             img_tensor = Tensor(img_array.reshape(1, 1, 28, 28))  # 添加额外的批处理和通道维度
-
-            # 进行预测
             y_pred = controller_compoment.exec_predict(img_tensor)
             y_pred = np.argmax(y_pred.data, axis=1)[0]
-
-            # 显示预测结果
-            st.markdown('**预测数字: {}**'.format(y_pred))
+            with col_res:
+                # 显示预测结果
+                con2 = st.container(border=True)
+                with con2:
+                    st.header("预测结果")
+                    st.markdown('**预测数字: {}**'.format(y_pred))
 
     # # 显示前3个图像和它们的预测
     # for i in range(3):

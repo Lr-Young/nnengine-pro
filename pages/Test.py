@@ -107,6 +107,25 @@ def render_basic_line_chart(x_arr, arr_train_loss, arr_eval_loss):
     )
 
 
+def render_basic_area_chart(x_arr, arr_lr):
+    options = {
+        "xAxis": {
+            "type": "category",
+            "boundaryGap": False,
+            "data": x_arr
+        },
+        "yAxis": {"type": "value"},
+        "series": [
+            {
+                "data": arr_lr,
+                "type": "line",
+                "areaStyle": {},
+            }
+        ],
+    }
+    st_echarts(options=options)
+
+
 def click_download():
     st.session_state.download = True
 
@@ -122,7 +141,6 @@ with st.sidebar:
     save_model = st.checkbox('*Save the model*')
     checked = st.button(':sparkles: :rainbow[Start Train]')
 
-
 st.title("模型训练")
 
 if checked:
@@ -130,12 +148,13 @@ if checked:
     trainer, loss = config(epoch, batch, optimizer, loss_func)
     end = True
 
-
 if start:
     st.divider()
     st.subheader("loss曲线")
     x_arr = [i + 1 for i in range(epoch)]
     render_basic_line_chart(x_arr, trainer.arr_train_loss, trainer.arr_eval_loss)
+    st.subheader("lr曲线")
+    render_basic_area_chart(x_arr, trainer.arr_lr)
     end = True
 
 if save_model and end:
