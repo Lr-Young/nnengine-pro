@@ -1,3 +1,5 @@
+import gzip
+
 import numpy as np
 import pickle
 import os
@@ -16,9 +18,9 @@ class Dataset(object):
         self.label_index = 0
         self.shuffle = False
 
-    def load_data(self, x_data_path: str, y_data_path: str):
-        self.x: np.array = np.load(x_data_path)
-        self.y: np.array = np.load(y_data_path)
+    def load_data(self, data_dir: str):
+        self.x: np.array = np.load(os.path.join(data_dir, 'x.npy'))
+        self.y: np.array = np.load(os.path.join(data_dir, 'y.npy'))
 
     def load_image_dir(self, image_dir: str, shuffle: bool = False):
         x = []
@@ -73,6 +75,52 @@ class Dataset(object):
         pad_width_y: tuple = tuple((0, pad_size) if idx == dim else (0, 0) for idx in range(self.y.ndim))
         self.x = np.pad(self.x, pad_width_x, 'constant')
         self.y = np.pad(self.y, pad_width_y, 'constant')
+
+
+class MnistDataset(Dataset):
+    def __init__(self):
+        super(MnistDataset, self).__init__()
+
+    def load_data(self, data_dir):
+        def extract_data(filename, num_data, head_size, data_size):
+            with gzip.open(filename) as bytestream:
+                bytestream.read(head_size)
+                buf = bytestream.read(data_size * num_data)
+                data = np.frombuffer(buf, dtype=np.uint8).astype(np.float64)
+            return data
+
+        data = extract_data(data_dir + 'train-images-idx3-ubyte.gz', 60000, 16, 28 * 28)
+        trX = data.reshape((60000, 28, 28, 1))
+
+        data = extract_data(data_dir + 'train-labels-idx1-ubyte.gz', 60000, 8, 1)
+        trY = data.reshape((60000))
+
+        data = extract_data(data_dir + 't10k-images-idx3-ubyte.gz', 10000, 16, 28 * 28)
+        teX = data.reshape((10000, 28, 28, 1))
+
+        data = extract_data(data_dir + 't10k-labels-idx1-ubyte.gz', 10000, 8, 1)
+        teY = data.reshape((10000))
+
+        trY = np.asarray(trY)
+        teY = np.asarray(teY)
+
+        x = np.concatenate((trX, teX), axis=0)
+        y = np.concatenate((trY, teY), axis=0).astype(np.int32)
+
+        data_index = np.arange(x.shape[0])
+        np.random.shuffle(data_index)
+        # data_index = data_index[:128]
+        x = x[data_index, :, :, :]
+        y = y[data_index]
+        y_vec = np.zeros((len(y), 10), dtype=np.float64)
+        for i, label in enumerate(y):
+            y_vec[i, y[i]] = 1.0
+
+        x /= 255.
+        x = x.transpose(0, 3, 1, 2)
+
+        self.x = x
+        self.y = y_vec
 
 
 class DataLoader(object):

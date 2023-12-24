@@ -3,9 +3,10 @@ from lightGE.utils.optimizer import Optimizer, SGD, OptimizerFactory
 from lightGE.utils.scheduler import Scheduler, SchedulerFactory
 from lightGE.utils.loss import LossFuncFactory, mseLoss
 from lightGE.core.nn import Model, Linear
+from lightGE.core.tensor import Tensor
 import streamlit as st
 from lightGE.compoment.trainer import Trainer
-from lightGE.compoment.dataloader import Dataset, ImageLoader
+from lightGE.compoment.dataloader import Dataset, ImageLoader, MnistDataset
 
 
 class Controller:
@@ -35,20 +36,24 @@ class Controller:
     def config_path(self, data_paths: list[str] = None):
         self.data_config.config(data_paths=data_paths)
 
-    def config_model(self, model: Model):
-        self.model_config.config(model=model)
+    def config_model(self, model: Model, save_path: str = ''):
+        self.model_config.config(model=model, save_path=save_path)
 
     def config_task(self, task_type: str = None):
         self.task_config.config(task_type=task_type)
 
     def train(self):
         if self.__all_config_done():
+            self.hyper_parameter_config.get_optimizer().set_parameters(self.model_config.get_model().parameters())
             is_transformer = False
 
             if self.task_config.get_task_type() == 'Image Classification':
                 self.train_dataset.load_image_dir(self.data_config.get_data_path()[0], shuffle=self.data_config.get_shuffle())
                 self.evaluate_dataset.load_image_dir(self.data_config.get_data_path()[1])
-                is_transformer = False
+            elif self.task_config.get_task_type() == 'MNIST':
+                mnist_dataset = MnistDataset()
+                mnist_dataset.load_data(self.data_config.get_data_path()[0])
+                self.train_dataset, self.evaluate_dataset = mnist_dataset.split(0.7)
 
             train_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
                                            dataset=self.train_dataset)
@@ -66,6 +71,9 @@ class Controller:
                               evaluate_dataloader=evaluate_dataloader,
                               is_transformer=is_transformer)
             trainer.train()
+
+    def predict(self, x: Tensor):
+        return self.model_config.get_model()(x)
 
     def __all_config_done(self):
         if not self.hyper_parameter_config.config_done:
@@ -176,13 +184,11 @@ class ModelConfig(Config):
         self.model: Model = Linear(5, 5)
         self.model_save_path: str = ''
 
-    def config(self, model=None, save_path=None):
-        if save_path is None:
-            save_path = ''
+    def config(self, model=None, save_path=''):
         self.model = model
         self.model_save_path = save_path
 
-        if self.model is not None and self.model_save_path != '':
+        if self.model is not None:
             self.config_done = True
 
     def get_model(self):

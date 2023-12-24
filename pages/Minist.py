@@ -1,3 +1,5 @@
+import pickle
+
 import numpy as np
 import tqdm
 import streamlit as st
@@ -5,10 +7,10 @@ from PIL import Image
 
 from lightGE.compoment.controller import Controller
 from lightGE.utils.trainer_config import Trainer_Config
-from lightGE.core import Tensor
-from lightGE.data import DataLoader
-from lightGE.data.mnist import MnistDataset
+from lightGE.core import Tensor, MNIST
 from lightGE.utils import Trainer
+from lightGE.compoment.dataloader import MnistDataset
+from tkinter import filedialog
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 check_predict = False
@@ -23,7 +25,7 @@ with st.sidebar:
     tab_train, tab_eval = st.tabs(["模型训练", "模型预测"])
     with tab_train:
         dataset = "MnistDataset"
-        model = "MNIST"
+        model = MNIST()
 
         dataDir = st.text_input('**数据路径：**', value="./res/mnist/", placeholder="Type dataset path...")
         epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
@@ -38,6 +40,14 @@ with st.sidebar:
 
     with tab_eval:
         st.header("模型预测")
+
+        choose = st.button("选择模型文件")
+        if choose:
+            model_file_path = filedialog.askopenfilename()
+            model = pickle.load(open(model_file_path, 'rb'))
+        else:
+            model = MNIST()
+
         uploaded_file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg"])
 
         check_predict = st.button(':sparkles: :rainbow[开始预测]')
@@ -46,20 +56,22 @@ st.title("Minist")
 
 if check_train:
     start = True
-    controller_compoment = Controller(dataset=dataset, dataDir=dataDir, model=model, epochs=epochs,
-                                                optimizer=optimizer,
-                                                loss=loss_func, batch=batch, cache_path=cache_path)
-    controller_compoment = Controller()
-    controller_compoment.config_hyper_parameters(lr=0.1, dataset=dataset, epochs=epochs,
-                                                 optimizer=optimizer, loss_func=loss_func, batch_size=batch)
-    controller_compoment.config_path(data_paths=[dataDir])
-    controller_compoment.config_model(model=model)
-    controller_compoment.exec_train()
+    controller_component = Controller()
+    controller_component.config_hyper_parameters(lr=0.1,
+                                                 optimizer=optimizer,
+                                                 loss_func=loss_func,
+                                                 epochs=epochs,
+                                                 batch_size=batch)
+    controller_component.config_path(data_paths=[dataDir])
+    controller_component.config_model(model=model, save_path=cache_path)
+    controller_component.config_task("MNIST")
+
+    controller_component.train()
     end = True
 
 if check_predict:
-    load_path = 'tmp/mnist.pkl'
-    controller_compoment = Controller(load_path=load_path)
+    controller_component = Controller()
+    controller_component.config_model(model=model)
     mnist_dataset = MnistDataset()
     mnist_dataset.load_data('./res/mnist/')
     train_dataset, eval_dataset = mnist_dataset.split(0.9)
@@ -80,7 +92,7 @@ if check_predict:
                     st.image(image, caption="上传的图片", use_column_width=True)
                 # 将图片转换为模型需要的格式
             img_tensor = Tensor(img_array.reshape(1, 1, 28, 28))  # 添加额外的批处理和通道维度
-            y_pred = controller_compoment.exec_predict(img_tensor)
+            y_pred = controller_component.predict(img_tensor)
             y_pred = np.argmax(y_pred.data, axis=1)[0]
             with col_res:
                 # 显示预测结果

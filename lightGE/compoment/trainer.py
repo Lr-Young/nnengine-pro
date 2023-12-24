@@ -132,7 +132,8 @@ class Trainer(object):
         [self.model, self.optimizer, self.scheduler] = pickle.load(open(cache_name, 'rb'))
 
     def save_model(self, cache_name):
-        pickle.dump([self.model, self.optimizer, self.scheduler], open(cache_name, 'wb'))
+        if cache_name != '':
+            pickle.dump([self.model, self.optimizer, self.scheduler], open(cache_name, 'wb'))
 
     def save_img(self):
         x = range(self.epochs)
