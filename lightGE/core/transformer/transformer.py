@@ -16,7 +16,7 @@ from lightGE.data.sentenceloader import SentenceLoader
 
 class Transformer(Model):
     def __init__(self, encoder_block=6, decoder_block=6, batch=8, sentence_len=5, n_inputs=512, n_heads=2,
-                 hidden_feedforward=2048, vocab_len=1000):
+                 hidden_feedforward=2048, vocab_len=1000, ndrop_prob=0.9):
         """
         :param encoder_block:           Encoder模块中Encoder Block的个数
         :param decoder_block:           Decoder模块中Decoder Block的个数
@@ -31,9 +31,9 @@ class Transformer(Model):
         self.model_size = n_inputs
         self.positionalEmbedding = PositionalEmbedding(n_inputs, sentence_len)
         self.encoder = Encoder(block_num=encoder_block, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs,
-                               n_heads=n_heads, hidden_feedforward=hidden_feedforward)
+                               n_heads=n_heads, hidden_feedforward=hidden_feedforward, ndrop_prob=ndrop_prob)
         self.decoder = Decoder(block_num=decoder_block, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs,
-                               n_heads=n_heads, hidden_feedforward=hidden_feedforward)
+                               n_heads=n_heads, hidden_feedforward=hidden_feedforward, ndrop_prob=ndrop_prob)
         self.linear = Linear(n_inputs, vocab_len)
 
     def forward(self, inputs, **kwargs) -> Tensor:

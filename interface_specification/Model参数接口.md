@@ -24,13 +24,13 @@
 ### MaxPool2d
 
 - 参数1：filter_size（int）    池化核大小
-- 参数2：stride（int，default=0）    步长
+- 参数2：stride（int，default=1）    步长
 - 参数3：padding（int，default=0）    填充
 
 ### AvgPool2d
 
 - 参数1：filter_size（int）    池化核大小
-- 参数2：stride（int，default=0）    步长
+- 参数2：stride（int，default=1）    步长
 - 参数3：padding（int，default=0）    填充
 
 ### LSTM
@@ -79,8 +79,8 @@
 
 ### MultiAttention
 
-- 参数1：n_inputs（int）    输入的维度
-- 参数2：n_outputs（int）    输出的维度
+- 参数1：n_heads（int）    输入的维度
+- 参数2：n_inputs（int）    输出的维度
 - 参数3：mask（Boolean，default=Fasle）    是否需要mask
 
 ### AddNorm
@@ -147,3 +147,4 @@
 - 参数6：n_heads（int，default=2）    多头自注意力机制的头的个数
 - 参数7：hidden_feedforward（int，default=2048）    feedforward中间隐藏层的维度
 - 参数8：vocab_len（int，default=1000）    单词表的大小
+- 参数9：ndrop_prob（float）    丢弃率

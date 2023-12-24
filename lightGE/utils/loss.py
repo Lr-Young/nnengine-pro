@@ -79,10 +79,8 @@ def multi_classification_kld(pred: Tensor, target: Tensor) -> Tensor:
 
 
 class LossFuncFactory:
-    def __init__(self):
-        pass
-
-    def generate(self, name):
+    @classmethod
+    def generate(cls, name):
         # 'mseLoss', 'crossEntropyLoss', 'huberLoss', 'nll_loss', 'rmseLoss', 'mbeLoss')
         if name == 'mseLoss':
             return mseLoss

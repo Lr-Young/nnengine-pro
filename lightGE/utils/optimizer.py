@@ -30,6 +30,9 @@ class Optimizer:
             for p in self.parameters:
                 p.grad *= clip_coef
 
+    def set_parameters(self, parameters):
+        self.parameters = parameters
+
 
 class SGD(Optimizer):
 
@@ -82,6 +85,14 @@ class Adam(Optimizer):
             if zero:
                 p.grad *= 0
 
+    def set_parameters(self, parameters):
+        super().set_parameters(parameters)
+        self.m.clear()
+        self.v.clear()
+        for p in self.parameters:
+            self.m.append(Tensor(np.zeros_like(p.data)))
+            self.v.append(Tensor(np.zeros_like(p.data)))
+
 
 class AdaGrad(Optimizer):
 
@@ -105,6 +116,12 @@ class AdaGrad(Optimizer):
 
             if zero:
                 p.grad *= 0
+
+    def set_parameters(self, parameters):
+        super().set_parameters(parameters)
+        self.m.clear()
+        for p in self.parameters:
+            self.m.append(Tensor(np.zeros_like(p.data)))
 
 
 class RMSprop(Optimizer):
@@ -131,6 +148,12 @@ class RMSprop(Optimizer):
             if zero:
                 p.grad *= 0
 
+    def set_parameters(self, parameters):
+        super().set_parameters(parameters)
+        self.m.clear()
+        for p in self.parameters:
+            self.m.append(Tensor(np.zeros_like(p.data)))
+
 
 class SGDMomentum(Optimizer):
 
@@ -155,22 +178,28 @@ class SGDMomentum(Optimizer):
             if zero:
                 p.grad *= 0
 
+    def set_parameters(self, parameters):
+        super().set_parameters(parameters)
+        self.m.clear()
+        for p in self.parameters:
+            self.m.append(Tensor(np.zeros_like(p.data)))
+
 
 class OptimizerFactory:
-    def __init__(self, parameters, lr):
-        self.parameters = parameters
-        self.lr = lr
-
-    def generate(self, name):
+    @classmethod
+    def generate(cls, name, parameters, lr, parameter_dict: dict):
         if name == 'SGD':
-            return SGD(self.parameters, self.lr)
-        elif name == 'Adam':
-            return Adam(self.parameters, self.lr)
+            return SGD(parameters=parameters, lr=lr)
+        elif name == 'Adam': #  beta=(0.9, 0.999), eps=1e-8, d_model=512, warmup_step=4000
+            return Adam(parameters=parameters,
+                        lr=lr,
+                        beta=parameter_dict['beta'],
+                        eps=parameter_dict['eps'])
         elif name == 'AdaGrad':
-            return AdaGrad(self.parameters, self.lr)
+            return AdaGrad(parameters=parameters, lr=lr, eps=parameter_dict['eps'])
         elif name == 'RMSprop':
-            return AdaGrad(self.parameters, self.lr)
+            return RMSprop(parameters=parameters, lr=lr, beta=parameter_dict['beta'], eps=parameter_dict['eps'])
         elif name == 'SGDMomentum':
-            return SGDMomentum(self.parameters, self.lr)
+            return SGDMomentum(parameters=parameters, lr=lr, momentum=parameter_dict['momentum'])
         else:  # default
-            return SGD(self.parameters, self.lr)
+            return SGD(parameters=parameters, lr=lr)

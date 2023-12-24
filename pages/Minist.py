@@ -3,7 +3,7 @@ import tqdm
 import streamlit as st
 from PIL import Image
 
-from lightGE.compoment.controller_compoment import Controller_Compoment
+from lightGE.compoment.controller import Controller
 from lightGE.utils.trainer_config import Trainer_Config
 from lightGE.core import Tensor
 from lightGE.data import DataLoader
@@ -45,15 +45,20 @@ st.title("Minist")
 
 if check_train:
     start = True
-    controller_compoment = Controller_Compoment(dataset=dataset, dataDir=dataDir, model=model, epochs=epochs,
+    controller_compoment = Controller(dataset=dataset, dataDir=dataDir, model=model, epochs=epochs,
                                                 optimizer=optimizer,
                                                 loss=loss_func, batch=batch, cache_path=cache_path)
+    controller_compoment = Controller()
+    controller_compoment.config_hyper_parameters(lr=0.1, dataset=dataset, epochs=epochs,
+                                                 optimizer=optimizer, loss_func=loss_func, batch_size=batch)
+    controller_compoment.config_path(data_paths=[dataDir])
+    controller_compoment.config_model(model=model)
     controller_compoment.exec_train()
     end = True
 
 if check_predict:
     load_path = 'tmp/mnist.pkl'
-    controller_compoment = Controller_Compoment(load_path=load_path)
+    controller_compoment = Controller(load_path=load_path)
     mnist_dataset = MnistDataset()
     mnist_dataset.load_data('./res/mnist/')
     train_dataset, eval_dataset = mnist_dataset.split(0.9)

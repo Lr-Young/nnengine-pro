@@ -36,9 +36,9 @@ class EncoderBlock(Model):
 
 
 class Encoder(Model):
-    def __init__(self, block_num, batch, sentence_len, n_inputs, n_heads, hidden_feedforward):
+    def __init__(self, block_num, batch, sentence_len, n_inputs, n_heads, hidden_feedforward, ndrop_prob=0.9):
         super(Encoder, self).__init__()
-        self.blocks = Sequential([EncoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_feedforward) for _ in range(block_num)])
+        self.blocks = Sequential([EncoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_feedforward, ndrop_prob=ndrop_prob) for _ in range(block_num)])
 
     def forward(self, inputs: Tensor, input_lens) -> Tensor:
         x = inputs

@@ -44,9 +44,9 @@ class DecoderBlock(Model):
 
 
 class Decoder(Model):
-    def __init__(self, block_num, batch, sentence_len, n_inputs, n_heads, hidden_feedforward):
+    def __init__(self, block_num, batch, sentence_len, n_inputs, n_heads, hidden_feedforward, ndrop_prob=0.9):
         super(Decoder, self).__init__()
-        self.blocks = Sequential([DecoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_feedforward) for _
+        self.blocks = Sequential([DecoderBlock(batch, sentence_len, n_inputs, n_heads, hidden_feedforward, ndrop_prob=ndrop_prob) for _
                        in range(block_num)])
 
     def forward(self, encoder: Tensor, output: Tensor, input_lens, output_lens) -> Tensor:

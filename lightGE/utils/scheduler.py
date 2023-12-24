@@ -11,6 +11,9 @@ class Scheduler:
     def step(self, loss):
         pass
 
+    def set_optimizer(self, optimizer):
+        self.optimizer = optimizer
+
 
 class MultiStepLR(Scheduler):
 
@@ -98,3 +101,24 @@ class ReduceLROnPlateau(Scheduler):
             if self.wait >= self.patience:
                 self.optimizer.lr *= self.lr_decay
                 self.wait = 0
+
+
+class SchedulerFactory:
+    @classmethod
+    def generate(cls, name, optimizer, param_dict: dict):
+        if name == 'MultiStepLR':
+            return MultiStepLR(optimizer=optimizer, milestones=param_dict['milestones'],
+                               lr_decay=param_dict['lr_decay'])
+        elif name == 'StepLR':
+            return StepLR(optimizer=optimizer, step_size=param_dict['step_size'], lr_decay=param_dict['lr_decay'])
+        elif name == 'Exponential':
+            return Exponential(optimizer=optimizer, lr_decay=param_dict['lr_decay'])
+        elif name == 'Cosine':
+            return Cosine(optimizer=optimizer, T_max=param_dict['T_max'], eta_min=param_dict['eta_min'])
+        elif name == 'LambdaLR':
+            return LambdaLR(optimizer=optimizer, lr_lambda=param_dict['lr_lambda'])
+        elif name == 'ReduceLROnPlateau':
+            return ReduceLROnPlateau(optimizer=optimizer, lr_decay=param_dict['lr_decay'],
+                                     patience=param_dict['patience'])
+        else:  # default
+            return Scheduler(optimizer=None)
