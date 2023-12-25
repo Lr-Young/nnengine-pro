@@ -1,4 +1,5 @@
 import streamlit as st
+from streamlit_extras.switch_page_button import switch_page
 
 from lightGE.compoment.controller import Controller
 
@@ -212,8 +213,12 @@ with classification_tab:
 
 with MNIST_tab:
     st.write("MNIST数据集分类任务")
-    # TODO
+    switch = st.button("MNIST数据集分类")
+    if switch:
+        switch_page("Minist Train")
 
 with MachineTranslation_tab:
     st.write("机器翻译任务")
-    # TODO
+    switch = st.button("机器翻译")
+    if switch:
+        switch_page("Transformer Train")
