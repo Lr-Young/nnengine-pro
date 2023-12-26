@@ -187,7 +187,7 @@ class SGDMomentum(Optimizer):
 
 class OptimizerFactory:
     @classmethod
-    def generate(cls, name, parameters, lr, parameter_dict: dict):
+    def generate(cls, name, parameters, lr, parameter_dict=None):
         if name == 'SGD':
             if parameter_dict is None:
                 return SGD(parameters=parameters)
