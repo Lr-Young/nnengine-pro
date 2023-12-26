@@ -3,6 +3,9 @@ from streamlit_extras.switch_page_button import switch_page
 
 from lightGE.compoment.controller import Controller
 
+title = 'Parameter Config'
+st.set_page_config(page_title=title, page_icon=":eyeglasses:")
+
 if 'controller' not in st.session_state:
     st.session_state.controller = Controller()
 
