@@ -190,26 +190,26 @@ class OptimizerFactory:
     def generate(cls, name, parameters, lr, parameter_dict=None):
         if name == 'SGD':
             if parameter_dict is None:
-                return SGD(parameters=parameters)
+                return SGD(parameters=parameters, lr=lr)
             return SGD(parameters=parameters, lr=lr)
         elif name == 'Adam': # beta=(0.9, 0.999), eps=1e-8, d_model=512, warmup_step=4000
             if parameter_dict is None:
-                return Adam(parameters=parameters)
+                return Adam(parameters=parameters, lr=lr)
             return Adam(parameters=parameters,
                         lr=lr,
                         beta=parameter_dict['beta'],
                         eps=parameter_dict['eps'])
         elif name == 'AdaGrad':
             if parameter_dict is None:
-                return AdaGrad(parameters=parameters)
+                return AdaGrad(parameters=parameters, lr=lr)
             return AdaGrad(parameters=parameters, lr=lr, eps=parameter_dict['eps'])
         elif name == 'RMSprop':
             if parameter_dict is None:
-                return RMSprop(parameters=parameters)
+                return RMSprop(parameters=parameters, lr=lr)
             return RMSprop(parameters=parameters, lr=lr, beta=parameter_dict['beta'], eps=parameter_dict['eps'])
         elif name == 'SGDMomentum':
             if parameter_dict is None:
-                return SGDMomentum(parameters=parameters)
+                return SGDMomentum(parameters=parameters, lr=lr)
             return SGDMomentum(parameters=parameters, lr=lr, momentum=parameter_dict['momentum'])
         else:  # default
             return SGD(parameters=parameters, lr=lr)

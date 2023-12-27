@@ -59,6 +59,7 @@ def config(epoch: int, batch: int, optimizer, loss_func):
 
     # 优化器
     opt = OptimizerFactory().generate(name=optimizer, parameters=m.parameters(), lr=0.01)
+    print(opt.lr)
     loss_f = LossFuncFactory().generate(loss_func)
     sch = MultiStepLR(opt, [10, 20, 30, 40, 50, 60, 70, 80, 90])
 
