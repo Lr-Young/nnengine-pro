@@ -1,3 +1,7 @@
+import pickle
+import threading
+from tkinter import filedialog
+
 import streamlit as st
 from lightGE.data import Dataset, DataLoader
 from lightGE.utils import OptimizerFactory, LossFuncFactory
@@ -14,6 +18,12 @@ import logging
 pagetitle = 'nnengine-Test'
 
 st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
+
+if 'model_path' not in st.session_state:
+    st.session_state.model_path = ''
+
+if 'model_repr' not in st.session_state:
+    st.session_state.model_repr = ''
 
 # 创建一个空列表来存储日志消息
 log_messages = []
@@ -41,9 +51,7 @@ if 'download' not in st.session_state:
     st.session_state.download = False
 
 
-def config(epoch: int, batch: int, optimizer, loss_func):
-    # 定义线性层
-    m = Linear(2, 1)
+def config(m, epoch: int, batch: int, optimizer, loss_func):
 
     # 随机100*2大小的数据服从标准正态分布
     data = np.random.randn(100, 2)
@@ -58,7 +66,7 @@ def config(epoch: int, batch: int, optimizer, loss_func):
     train_dataset, test_dataset = dataset.split(0.8)
 
     # 优化器
-    opt = OptimizerFactory().generate(name=optimizer, parameters=m.parameters(), lr=0.01)
+    opt = OptimizerFactory().generate(name=optimizer, parameters=m.parameters(), lr=0.001)
     print(opt.lr)
     loss_f = LossFuncFactory().generate(loss_func)
     sch = MultiStepLR(opt, [10, 20, 30, 40, 50, 60, 70, 80, 90])
@@ -131,6 +139,12 @@ def click_download():
     st.session_state.download = True
 
 
+def choose_model_path():
+    file_path = filedialog.askopenfilename()
+    st.session_state.model_path = file_path
+
+
+
 with st.sidebar:
     epoch = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
     batch = st.number_input("**选择batch大小:**", value=10, placeholder="Type a number...")
@@ -143,10 +157,23 @@ with st.sidebar:
     checked = st.button(':sparkles: :rainbow[Start Train]')
 
 st.title("模型训练")
+col1, col2 = st.columns(2)
+with col1:
+    st.button('选择模型', on_click=choose_model_path)
+with col2:
+    st.write(f'模型位置：{st.session_state.model_path}')
+
+
+if st.session_state.model_path != "":
+    [m] = pickle.load(open(st.session_state.model_path, 'rb'))
+    st.session_state.model_repr = m.__repr__()
+    if st.session_state.model_repr != '':
+        st.write("选择的模型如下：")
+        st.code(st.session_state.model_repr)
 
 if checked:
     start = True
-    trainer, loss = config(epoch, batch, optimizer, loss_func)
+    trainer, loss = config(m, epoch, batch, optimizer, loss_func)
     end = True
 
 if start:
