@@ -5,11 +5,15 @@ from lightGE.core.transformer.transformer import Transformer, predict
 from lightGE.utils.optimizer import Adam
 from lightGE.utils.trainer import Trainer
 from lightGE.utils.loss import multi_classification_cross_entropy_loss
+from lightGE.compoment.controller import Controller
+from lightGE.compoment.dataloader import SentenceLoader
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 check_eval = False
 uploaded_file = None
 global optimizer_adam
+dataDir = ['res/simple_translation/simple_translation_en.txt', 'res/simple_translation/val_simple_translation_en.txt',
+           'res/simple_translation/simple_translation_zh.txt', 'res/simple_translation/val_simple_translation_zh.txt']
 
 # -- Set page config
 pagetitle = 'nnengine-Transformer'
@@ -19,9 +23,10 @@ st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
 with st.sidebar:
     tab_train, tab_eval = st.tabs(["模型训练", "模型预测"])
     with tab_train:
-        dataDir = st.text_input('**数据路径：**', value="./res/mnist/", placeholder="Type dataset path...")
+        sourceDataDir = st.text_input('**源语言数据路径：**', value=dataDir[0] + "," + dataDir[1], placeholder="Type dataset path...")
+        targetDataDir = st.text_input('**目标语言数据路径：**', value=dataDir[2] + "," + dataDir[3], placeholder="Type dataset path...")
         epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
-        batch = st.number_input("**选择batch大小:**", value=100, placeholder="Type a number...")
+        batch = st.number_input("**选择batch大小:**", value=8, placeholder="Type a number...")
         word_vector_size = st.number_input("**选择word_vector_size大小:**", value=512, placeholder="Type a number...")
         n_heads = st.number_input("**选择n_heads大小:**", value=8, placeholder="Type a number...")
         optimizer = st.selectbox('**选择优化器:**', ('Adam', 'SGD', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
@@ -41,34 +46,30 @@ st.title("Transformer")
 
 if check_train:
     start = True
+    dataDir = sourceDataDir.split(',') + targetDataDir.split(',')
+    model_save_path = "tmp/WMT18_model.pkl"
     sentence_loader = SentenceLoader(word_vector_size=word_vector_size)
-    sentence_loader.load_sentences(
-        ['res/simple_translation/simple_translation_en.txt', 'res/simple_translation/val_simple_translation_en.txt'],
-        ['res/simple_translation/simple_translation_zh.txt', 'res/simple_translation/val_simple_translation_zh.txt'])
+    sentence_loader.load_sentences(dataDir[:2],  dataDir[2:])
 
-    train_sentence_loader = copy.deepcopy(sentence_loader).config(True, batch_size=batch)
-    eval_sentence_loader = copy.deepcopy(sentence_loader).config(False, batch_size=batch)
-
-    model = Transformer(batch=batch, sentence_len=train_sentence_loader.max_sentence_len,
+    model = Transformer(batch=batch, sentence_len=sentence_loader.max_sentence_len,
                         n_inputs=word_vector_size,
-                        n_heads=n_heads, vocab_len=len(train_sentence_loader.tgt_word2vec.wv.key_to_index),
+                        n_heads=n_heads, vocab_len=len(sentence_loader.tgt_word2vec.wv.key_to_index),
                         hidden_feedforward=2048)
-    optimizer_adam = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
-                     warmup_step=400)
+
     if optimizer == 'Adam':
         optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
                          warmup_step=400)
-    model_save_path = "tmp/WMT18_model.pkl"
-    trainer = Trainer(model=model, optimizer=optimizer, loss_fun=multi_classification_cross_entropy_loss,
-                      transformer=True,
-                      config={
-                          'batch_size': batch,
-                          'epochs': epochs,
-                          'shuffle': False,
-                          'save_path': model_save_path
-                      })
-    trainer.train(train_sentence_loader, eval_sentence_loader)
-    trainer.save_img()
+        
+    controller_component = Controller()
+    controller_component.config_hyper_parameters(lr=0.1,
+                                                 optimizer=optimizer,
+                                                 loss_func=loss_func,
+                                                 epochs=epochs,
+                                                 batch_size=batch)
+    controller_component.config_path(data_paths=dataDir)
+    controller_component.config_model(model=model, save_path=model_save_path)
+    controller_component.config_task("Transformer")
+    controller_component.train()
     end = True
 
 if check_eval:
