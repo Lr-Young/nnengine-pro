@@ -31,6 +31,7 @@ with st.sidebar:
         epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
         batch = st.number_input("**选择batch大小:**", value=10, placeholder="Type a number...")
         optimizer = st.selectbox('**选择优化器:**', ('SGD', 'Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
+        lr = st.number_input("**学习率：**", value=0.01)
         loss_func = st.selectbox('**选择损失函数:**',
                                  ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
                                  help='这里是一些建议')
@@ -57,7 +58,7 @@ st.title("Minist")
 if check_train:
     start = True
     controller_component = Controller()
-    controller_component.config_hyper_parameters(lr=0.1,
+    controller_component.config_hyper_parameters(lr=lr,
                                                  optimizer=optimizer,
                                                  loss_func=loss_func,
                                                  epochs=epochs,

@@ -39,8 +39,8 @@ class Trainer(object):
             self.save_path = config['save_path']
             self.transformer = transformer
             self.arr_lr = []
-    def train(self, train_dataloader, eval_dataloader):
 
+    def train(self, train_dataloader, eval_dataloader):
         min_eval_loss, best_epoch = float('inf'), 0
         for epoch_idx in range(self.epochs):
             st.write(f"Epoch: {epoch_idx}")

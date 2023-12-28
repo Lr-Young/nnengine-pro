@@ -24,8 +24,8 @@ if "data" not in st.session_state:
 if 'model_save_path' not in st.session_state:
     st.session_state.model_save_path = ''
 
-if 'model_repr' not in st.session_state:
-    st.session_state.model_repr = ''
+if 'model_create_repr' not in st.session_state:
+    st.session_state.model_create_repr = ''
 
 if 'model_save_time' not in st.session_state:
     st.session_state.model_save_time = None
@@ -266,17 +266,17 @@ def plus_one():
     return
 
 
-def save():
+def save(model_name):
     # with open("./config.json", "w") as file:
     #     json.dump(st.session_state.data, file, ensure_ascii=False,indent='\t')
     if st.session_state.model_save_path == '':
         st.warning('请选择模型保存的位置', icon="⚠️")
     else:
         model = ModelCreator.create(st.session_state.data)
-        file_path = os.path.join(st.session_state.model_save_path, 'model.pkl')
+        file_path = os.path.join(st.session_state.model_save_path, model_name + '.pkl')
         if model is not None:
-            pickle.dump(model, open(file_path, 'wb'))
-            st.session_state.model_repr = model.__repr__()
+            pickle.dump([model], open(file_path, 'wb'))
+            st.session_state.model_create_repr = model.__repr__()
             st.session_state.model_save_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
@@ -297,7 +297,7 @@ with st.sidebar:
     types = []
     for model_type in name_dict:
         types.append(model_type)
-
+    model_name = st.text_input("模型名：", value="create")
     selected_type = st.selectbox(
         '选择要添加的模型类型',
         types)
@@ -383,8 +383,8 @@ with col1:
     st.button('选择模型保存位置', on_click=choose_model_save_path)
 with col2:
     st.write(f'模型保存位置：{st.session_state.model_save_path}')
-st.button("保存模型", type="primary", on_click=save)
-if st.session_state.model_repr != '':
+st.button("保存模型", type="primary", on_click=save(model_name))
+if st.session_state.model_create_repr != '':
     st.success(f'{st.session_state.model_save_time} 模型保存成功！', icon="✅")
     st.write("保存的模型如下：")
-    st.code(st.session_state.model_repr)
+    st.code(st.session_state.model_create_repr)
