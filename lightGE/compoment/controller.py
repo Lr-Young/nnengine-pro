@@ -198,7 +198,7 @@ class ModelConfig(Config):
         return self.model_save_path
 
 
-class TaskConfig(Config):
+class TaskConfig(Config):  # 任务类型，一般分类任务为Classification，MNIST数据集分类任务为MNIST
     def __init__(self):
         super(TaskConfig, self).__init__()
         self.task_type = ''
