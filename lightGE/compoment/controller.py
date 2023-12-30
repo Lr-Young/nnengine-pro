@@ -6,8 +6,8 @@ from lightGE.core.nn import Model, Linear
 from lightGE.core.tensor import Tensor
 import streamlit as st
 from lightGE.compoment.trainer import Trainer
-from lightGE.compoment.dataloader import Dataset, ImageLoader, MnistDataset
-
+from lightGE.compoment.dataloader import Dataset, ImageLoader, MnistDataset, SentenceLoader
+import copy
 
 class Controller:
     def __init__(self):
@@ -27,11 +27,13 @@ class Controller:
                                 epochs: int = 100,
                                 batch_size: int = 10,
                                 optimizer_parameter_dict: dict = None,
-                                scheduler_parameter_dict: dict = None):
+                                scheduler_parameter_dict: dict = None,
+                                word_vector_size: int = 512):
         self.hyper_parameter_config.config(lr=lr, optimizer=optimizer, scheduler=scheduler, loss_func=loss_func,
                                            regularization_level=regularization_level, epochs=epochs,
                                            batch_size=batch_size, optimizer_parameter_dict=optimizer_parameter_dict,
-                                           scheduler_parameter_dict=scheduler_parameter_dict)
+                                           scheduler_parameter_dict=scheduler_parameter_dict,
+                                           word_vector_size = word_vector_size)
 
     def config_path(self, data_paths: list[str] = None):
         self.data_config.config(data_paths=data_paths)
@@ -54,10 +56,21 @@ class Controller:
                 mnist_dataset = MnistDataset()
                 mnist_dataset.load_data(self.data_config.get_data_path()[0])
                 self.train_dataset, self.evaluate_dataset = mnist_dataset.split(0.7)
+            elif self.task_config.get_task_type() == 'Transformer':
+                is_transformer = True
 
-            train_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
+            if is_transformer:
+                sentence_loader = SentenceLoader(word_vector_size=self.hyper_parameter_config.get_word_vector_size())
+                sentence_loader.load_sentences(self.data_config.get_data_path()[:2],
+                                               self.data_config.get_data_path()[2:])
+                train_dataloader = copy.deepcopy(sentence_loader).config(True,
+                                                                         batch_size=self.hyper_parameter_config.get_batch_size())
+                evaluate_dataloader = copy.deepcopy(sentence_loader).config(False,
+                                                                            batch_size=self.hyper_parameter_config.get_batch_size())
+            else:
+                train_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
                                            dataset=self.train_dataset)
-            evaluate_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
+                evaluate_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
                                               dataset=self.evaluate_dataset)
 
             trainer = Trainer(model=self.model_config.get_model(),
@@ -105,9 +118,11 @@ class HyperParameterConfig(Config):
         self.regularization_level: float = 0.1
         self.epochs: int = 100
         self.batch_size: int = 10
+        self.word_vector_size = 512
+        # self.sentence_len =
 
-    def config(self, lr=0.1, optimizer=None, scheduler=None, loss_func=None, regularization_level=0.1,
-               epochs=100, batch_size=10, optimizer_parameter_dict=None, scheduler_parameter_dict=None):
+    def config(self, lr=0.1, optimizer=None, scheduler=None, loss_func=None, regularization_level=0.1, epochs=100,
+               batch_size=10, optimizer_parameter_dict=None, scheduler_parameter_dict=None, word_vector_size=512):
         self.lr = lr
         if optimizer is not None:
             if isinstance(optimizer, Optimizer):
@@ -133,6 +148,8 @@ class HyperParameterConfig(Config):
         if self.optimizer.parameters is not None:
             self.config_done = True
 
+        self.word_vector_size = word_vector_size
+
     def get_lr(self):
         return self.lr
 
@@ -153,6 +170,9 @@ class HyperParameterConfig(Config):
 
     def get_batch_size(self):
         return self.batch_size
+
+    def get_word_vector_size(self):
+        return self.word_vector_size
 
 
 class DataConfig(Config):
