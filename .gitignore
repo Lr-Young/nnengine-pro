@@ -30,3 +30,4 @@ tmp/*.pkl
 *.segmented
 config.json
 /res/zip_unpack
+/res
