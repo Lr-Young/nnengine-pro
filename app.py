@@ -2,13 +2,14 @@ import time
 
 import streamlit as st
 from streamlit_extras.switch_page_button import switch_page
-
+from lightGE.compoment.controller import Controller
 # -- Set page config
 apptitle = 'nnengine-pro'
 
 st.set_page_config(page_title=apptitle, page_icon=":eyeglasses:")
 
-
+if 'controller' not in st.session_state:
+    st.session_state.controller = Controller()
 
 
 if __name__ == '__main__':

@@ -20,8 +20,8 @@ class Controller:
 
     def config_hyper_parameters(self,
                                 lr: float = 0.1,
-                                optimizer: Optimizer = None,
-                                scheduler: Scheduler = None,
+                                optimizer=None,
+                                scheduler=None,
                                 loss_func=None,
                                 regularization_level: float = 0.1,
                                 epochs: int = 100,
@@ -36,8 +36,8 @@ class Controller:
     def config_path(self, data_paths: list[str] = None):
         self.data_config.config(data_paths=data_paths)
 
-    def config_model(self, model: Model, save_path: str = ''):
-        self.model_config.config(model=model, save_path=save_path)
+    def config_model(self, model: Model):
+        self.model_config.config(model=model)
 
     def config_task(self, task_type: str = None):
         self.task_config.config(task_type=task_type)
@@ -66,7 +66,6 @@ class Controller:
                               loss_fun=self.hyper_parameter_config.get_loss_func(),
                               epochs=self.hyper_parameter_config.get_epochs(),
                               batch_size=self.hyper_parameter_config.get_batch_size(),
-                              save_path=self.model_config.get_model_save_path(),
                               train_dataloader=train_dataloader,
                               evaluate_dataloader=evaluate_dataloader,
                               is_transformer=is_transformer)
@@ -184,18 +183,14 @@ class ModelConfig(Config):
         self.model: Model = Linear(5, 5)
         self.model_save_path: str = ''
 
-    def config(self, model=None, save_path=''):
+    def config(self, model=None):
         self.model = model
-        self.model_save_path = save_path
 
         if self.model is not None:
             self.config_done = True
 
     def get_model(self):
         return self.model
-
-    def get_model_save_path(self):
-        return self.model_save_path
 
 
 class TaskConfig(Config):  # 任务类型，一般分类任务为Classification，MNIST数据集分类任务为MNIST

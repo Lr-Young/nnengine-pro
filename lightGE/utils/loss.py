@@ -12,8 +12,9 @@ def maeLoss(pred: Tensor, target: Tensor) -> Tensor:
 
 
 def crossEntropyLoss(pred: Tensor, target: Tensor) -> Tensor:
-    return -target * pred.log() - (Tensor(np.ones_like(pred.data)) - target) * (
-                Tensor(np.ones_like(pred.data)) - pred.log())
+    # return -target * pred.log() - (Tensor(np.ones_like(pred.data)) - target) * (
+    #            Tensor(np.ones_like(pred.data)) - pred.log())
+    return (-target * pred.log()).sum(axes=None) / Tensor(np.array(pred.shape[0]), autograd=False)
 
 
 def huberLoss(pred: Tensor, target: Tensor) -> Tensor:

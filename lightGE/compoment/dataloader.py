@@ -26,15 +26,22 @@ class Dataset(object):
         x = []
         y = []
         for sub_dir_name in os.listdir(image_dir):
-            self.__add_new_label(sub_dir_name)
             sub_dir = os.path.join(image_dir, sub_dir_name)
-            for file_name in os.listdir(sub_dir):
-                image = Image.open(os.path.join(sub_dir, file_name))
-                x.append(np.array(image))
-                y.append(self.label_to_index[sub_dir_name])
+            if os.path.isdir(sub_dir):
+                self.__add_new_label(sub_dir_name)
+                for file_name in os.listdir(sub_dir):
+                    image = Image.open(os.path.join(sub_dir, file_name))
+                    x.append(np.array(image))
+                    y.append(self.label_to_index[sub_dir_name])
 
         self.x = np.array(x)
-        self.y = np.array(y)
+        self.x = self.x.transpose(0, 3, 1, 2) # (B, C, H, W)
+
+        y = np.array(y)
+        y_vec = np.zeros((len(y), len(self.label_to_index)), dtype=np.float64)
+        for i, label in enumerate(y):
+            y_vec[i, label] = 1.0
+        self.y = y_vec
         self.shuffle = shuffle
 
     def __add_new_label(self, label_name: str):

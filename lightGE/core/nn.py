@@ -117,6 +117,23 @@ class Model(object):
         return main_str
 
 
+class LinearEndSequential(Model):
+    def __init__(self, layers):
+        super().__init__()
+        for l in layers:
+            self.add(l)
+
+    def add(self, layer):
+        self.sub_models[str(len(self.sub_models))] = layer
+
+    def forward(self, input: Tensor):
+        for layer in self.sub_models.values():
+            if isinstance(layer, Linear):
+                input = input.reshape((input.shape[0], -1))
+            input = layer.forward(input)
+        return input
+
+
 class Sequential(Model):
 
     def __init__(self, layers):
@@ -248,6 +265,14 @@ class ReLu(Model):
 
     def forward(self, input: Tensor):
         return input.relu()
+
+
+class Softmax(Model):
+    def __init__(self):
+        super().__init__()
+
+    def forward(self, input: Tensor):
+        return input.softmax()
 
 
 class BatchNorm1d(Model):

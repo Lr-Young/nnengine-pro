@@ -1087,7 +1087,10 @@ class Conv2dOp(Op):
                                                        stride=self.stride,
                                                        padding=self.input[1].data.shape[-1] - 1)
         kernel_ = self._rotate180(self.input[1].data)
-        return self._conv2d(grad_output_padding, kernel_, stride=1)[1]
+        grad_input = self._conv2d(grad_output_padding, kernel_, stride=1)[1]
+        if self.padding != 0:
+            grad_input = grad_input[:, :, self.padding:-self.padding, self.padding:-self.padding]
+        return grad_input
 
     # @profile()
     def _conv2d(self, img: np.ndarray, kernel: np.ndarray, stride=1, padding=0):
@@ -1100,6 +1103,14 @@ class Conv2dOp(Op):
         :param padding:
         :return: img_cols: (B * out_H * out_W, O)  result: (B, O, out_H, out_W)
         """
+        if padding != 0:
+            img = np.pad(img, tuple((
+                (0, 0),
+                (0, 0),
+                (padding, padding),
+                (padding, padding))),
+                         'constant',
+                         constant_values=0)
         B, _, H, W = img.shape
         O, I, K, K = kernel.shape
         img_cols = self._img2col(img, kernel_size=K, stride=stride)

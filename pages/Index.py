@@ -30,7 +30,7 @@ with st.container(border=True):
     flag1 = st.button(':bulb: 开始探索',key=1)
     if flag1:
         # TODO predict
-        switch_page("Minist Train")
+        switch_page("Image Classification")
 st.subheader('手写数字识别:pencil2:', divider='violet')
 st.image(task2_path, task2_caption)
 with st.container(border=True):

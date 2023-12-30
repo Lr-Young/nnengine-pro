@@ -1,13 +1,11 @@
 import streamlit as st
 from streamlit_extras.switch_page_button import switch_page
+from tkinter import filedialog
 
 from lightGE.compoment.controller import Controller
 
 title = 'Parameter Config'
 st.set_page_config(page_title=title, page_icon=":eyeglasses:")
-
-if 'controller' not in st.session_state:
-    st.session_state.controller = Controller()
 
 if 'optimizer_parameter_dict' not in st.session_state:
     st.session_state.optimizer_parameter_dict = dict()
@@ -19,6 +17,9 @@ if 'scheduler_parameter_dict' not in st.session_state:
 
 if 'tmp_milestones' not in st.session_state:
     st.session_state.tmp_milestones = set()
+
+if 'hyper_param_dict' not in st.session_state:
+    st.session_state.hyper_param_dict = dict()
 
 with st.sidebar:
     st.header('超参数设置', divider='rainbow')
@@ -200,26 +201,60 @@ with st.sidebar:
                 batch_size=batch_size,
                 optimizer_parameter_dict=st.session_state.optimizer_parameter_dict,
                 scheduler_parameter_dict=st.session_state.scheduler_parameter_dict)
+
+            st.session_state.hyper_param_dict.clear()
+            st.session_state.hyper_param_dict['学习率'] = lr
+            st.session_state.hyper_param_dict['优化器'] = optimizer
+            st.session_state.hyper_param_dict['优化器参数'] = dict()
+            for key, value in st.session_state.optimizer_parameter_dict.items():
+                if key != '__configured':
+                    st.session_state.hyper_param_dict['优化器参数'][key] = value
+            st.session_state.hyper_param_dict['调度器'] = scheduler
+            st.session_state.hyper_param_dict['调度器参数'] = dict()
+            for key, value in st.session_state.scheduler_parameter_dict.items():
+                if key != '__configured':
+                    st.session_state.hyper_param_dict['调度器参数'][key] = value
+            st.session_state.hyper_param_dict['损失函数'] = loss_func
+            st.session_state.hyper_param_dict['训练轮次'] = epochs
+            st.session_state.hyper_param_dict['批处理大小'] = batch_size
+
             st.session_state.optimizer_parameter_dict.clear()
             st.session_state.scheduler_parameter_dict.clear()
             st.session_state.optimizer_parameter_dict['__configured'] = ''
             st.session_state.scheduler_parameter_dict['__configured'] = ''
 
+
             st.success("超参数配置完成！", icon="✅")
 
+st.subheader('超参数配置结果:frame_with_picture:', divider='rainbow')
+with st.container(border=True):
+    st.json(st.session_state.hyper_param_dict)
 
-classification_tab, MNIST_tab, MachineTranslation_tab = st.tabs(['分类任务', 'MNIST分类任务', '机器翻译'])
-with classification_tab:
-    st.write("一般的分类任务")
 
-with MNIST_tab:
-    st.write("MNIST数据集分类任务")
-    switch = st.button("MNIST数据集分类")
-    if switch:
+st.subheader('开始探索不同的机器学习任务', divider='violet')
+with st.container(border=True):
+    st.subheader('图像分类:frame_with_picture:')
+    st.markdown(
+        '图像分类是利用深度学习技术对图像进行自动分类的过程。它帮助计算机系统识别图像中的对象或场景，常见于智能相册、医学影像分析等领域。')
+    flag1 = st.button(':bulb: 开始探索',key=1)
+    if flag1:
+        switch_page("Image Classification")
+
+with st.container(border=True):
+    st.subheader('手写数字识别:pencil2:')
+    st.markdown(
+        '手写数字识别利用深度学习模型将手写数字转化为可识别的数字形式。这项技术被广泛应用在验证码识别、手写笔记转文字等场景。')
+    flag2 = st.button(':bulb: 开始探索',key=2)
+    if flag2:
         switch_page("Minist Train")
 
-with MachineTranslation_tab:
-    st.write("机器翻译任务")
-    switch = st.button("机器翻译")
-    if switch:
+with st.container(border=True):
+    st.subheader('机器翻译:slot_machine:')
+    st.markdown(
+        '机器翻译利用深度学习技术将一种语言的文本翻译成另一种语言。它为全球化交流、在线内容翻译等提供了便利，比如在线翻译服务和多语言内容生成。')
+    flag3 = st.button(':bulb: 开始探索',key=3)
+    if flag3:
         switch_page("Transformer Train")
+
+
+

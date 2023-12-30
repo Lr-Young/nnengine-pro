@@ -7,7 +7,7 @@ from datetime import datetime
 import json
 # Store the initial value of widgets in session state
 from lightGE.compoment.model_creator import ModelCreator
-from tkinter import filedialog
+from lightGE.core.nn import Model
 
 # -- Set page config
 pagetitle = 'nnengine-create'
@@ -18,17 +18,23 @@ st.title("模型创建")
 
 if "data" not in st.session_state:
     st.session_state.data = [
-         
+
     ]
 
 if 'model_save_path' not in st.session_state:
     st.session_state.model_save_path = ''
 
-if 'model_create_repr' not in st.session_state:
-    st.session_state.model_create_repr = ''
+if 'model_repr' not in st.session_state:
+    st.session_state.model_repr = ''
 
-if 'model_save_time' not in st.session_state:
-    st.session_state.model_save_time = None
+if 'model_create_time' not in st.session_state:
+    st.session_state.model_create_time = None
+
+if 'model' not in st.session_state:
+    st.session_state.model = None
+
+if 'model_uploaded' not in st.session_state:
+    st.session_state.model_uploaded = False
 
 name_dict = {
     "Linear": {
@@ -50,20 +56,20 @@ name_dict = {
         "filter_size": "池化核大小",
         "stride": "步长",
         "padding": "填充",
-        
+
     },
     "AvgPool2d": {
         "type": "模型类型",
         "filter_size": "池化核大小",
         "stride": "步长",
         "padding": "填充",
-        
+
     },
     "LSTM": {
         "type": "模型类型",
         "n_inputs": "输入维度",
         "n_outputs": "输出维度",
-        
+
     },
     "Tanh": {
         "type": "模型类型"
@@ -73,6 +79,9 @@ name_dict = {
     },
     "ReLu": {
         "type": "模型类型"
+    },
+    'Softmax': {
+        'type': '模型类型'
     },
     "BatchNorm1d": {
         "type": "模型类型",
@@ -163,17 +172,17 @@ name_dict = {
         "encoder_block": "encoder块的个数",
         "decoder_block": "decoder块的个数",
         "batch": "批处理大小",
-        
+
         "sentence_len": "句子长度",
         "n_inputs": "输入维度",
         "n_heads": "多头自注意力头数",
-        
+
         "hidden_feedforward": "feedforward中间隐藏层的个数",
         "vocab_len": "单词表的大小",
         "ndrop_prob": "丢弃率"
     },
 }
-    
+
 init_val = {
     "Conv2d": {
         "stride": 1,
@@ -219,11 +228,11 @@ init_val = {
         "encoder_block": 3,
         "decoder_block": 3,
         "batch": 8,
-        
+
         "sentence_len": 5,
         "n_inputs": 512,
         "n_heads": 2,
-        
+
         "hidden_feedforward": 2048,
         "vocab_len": 1000,
         'ndrop_prob': 0.9
@@ -266,23 +275,19 @@ def plus_one():
     return
 
 
-def save(model_name):
+def create_model(model_name):
     # with open("./config.json", "w") as file:
     #     json.dump(st.session_state.data, file, ensure_ascii=False,indent='\t')
-    if st.session_state.model_save_path == '':
-        st.warning('请选择模型保存的位置', icon="⚠️")
-    else:
-        model = ModelCreator.create(st.session_state.data)
-        file_path = os.path.join(st.session_state.model_save_path, model_name + '.pkl')
-        if model is not None:
-            pickle.dump([model], open(file_path, 'wb'))
-            st.session_state.model_create_repr = model.__repr__()
-            st.session_state.model_save_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    model = ModelCreator.create(st.session_state.data)
+    if model is not None:
+        st.session_state.model = model
+        st.session_state.controller.config_model(st.session_state.model)
+        st.session_state.model_repr = st.session_state.model.__repr__()
+        st.session_state.model_create_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
-def choose_model_save_path():
-    file_path = filedialog.askdirectory()
-    st.session_state.model_save_path = file_path
+def upload_model():
+    st.session_state.model_uploaded = True
 
 
 def _delete(i):
@@ -373,18 +378,29 @@ for item in st.session_state.data:
 for i in range(len(st.session_state.data)):
     model_data = named_data[i]
     df = pd.DataFrame(data=model_data[1:], columns=['参数名称', '参数描述', '参数值'])
-    expander = st.expander(f"model {i}: {model_data[0][0]}") # model_data[0][0] 就是 模型名称
+    expander = st.expander(f"model {i}: {model_data[0][0]}")  # model_data[0][0] 就是 模型名称
     expander.dataframe(data=df, use_container_width=True)
     expander.button("删除", on_click=_delete, args=[i], key="delete" + str(i))
 
-# st.json(st.session_state.data)
-col1, col2 = st.columns(2)
-with col1:
-    st.button('选择模型保存位置', on_click=choose_model_save_path)
-with col2:
-    st.write(f'模型保存位置：{st.session_state.model_save_path}')
-st.button("保存模型", type="primary", on_click=save(model_name))
-if st.session_state.model_create_repr != '':
-    st.success(f'{st.session_state.model_save_time} 模型保存成功！', icon="✅")
-    st.write("保存的模型如下：")
-    st.code(st.session_state.model_create_repr)
+st.button("创建模型", type="primary", on_click=create_model, args=(model_name, ))
+
+uploaded_file = st.file_uploader('上传已有模型', on_change=upload_model)
+if st.session_state.model_uploaded and uploaded_file is not None:
+    with st.status('模型处理中...'):
+        model = pickle.loads(uploaded_file.read())
+        if isinstance(model, Model):
+            st.session_state.model = model
+            st.session_state.controller.config_model(model)
+            st.session_state.model_repr = model.__repr__()
+            st.session_state.model_create_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            st.write('模型处理成功✅')
+        else:
+            st.write('模型处理失败⚠️请保证所选择的模型为正确的类型')
+    st.session_state.model_uploaded = False
+
+if st.session_state.model_repr != '':
+    with st.container(border=True):
+        st.success(f'{st.session_state.model_create_time} 模型创建成功！', icon="✅")
+        st.write("当前模型如下：")
+        st.code(st.session_state.model_repr)
+        st.download_button('下载模型', data=pickle.dumps(st.session_state.model), file_name=f"{model_name}.model")

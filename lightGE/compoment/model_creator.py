@@ -8,6 +8,7 @@ from lightGE.core.transformer.encoder import *
 from lightGE.core.transformer.add_norm import *
 from lightGE.core.transformer.attention import *
 
+
 class ModelCreator:
     @classmethod
     def create(cls, data: list):
@@ -46,6 +47,8 @@ class ModelCreator:
                     models.append(Sigmoid())
                 elif model_name == 'ReLu':
                     models.append(ReLu())
+                elif model_name == 'Softmax':
+                    models.append(Softmax())
                 elif model_name == 'BatchNorm1d':
                     models.append(BatchNorm1d(n_inputs=model_data['n_inputs']))
                 elif model_name == 'BatchNorm2d':
@@ -114,4 +117,4 @@ class ModelCreator:
                                               hidden_feedforward=model_data['hidden_feedforward'],
                                               vocab_len=model_data['vocab_len'],
                                               ndrop_prob=model_data['ndrop_prob']))
-            return Sequential(models)
+            return LinearEndSequential(models)
