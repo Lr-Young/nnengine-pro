@@ -1,4 +1,3 @@
-
 from lightGE.utils.optimizer import Optimizer, SGD, OptimizerFactory
 from lightGE.utils.scheduler import Scheduler, SchedulerFactory
 from lightGE.utils.loss import LossFuncFactory, mseLoss
@@ -9,6 +8,7 @@ from lightGE.compoment.trainer import Trainer
 from lightGE.compoment.dataloader import Dataset, ImageLoader, MnistDataset, SentenceLoader
 import copy
 
+
 class Controller:
     def __init__(self):
         self.hyper_parameter_config: HyperParameterConfig = HyperParameterConfig()
@@ -17,6 +17,8 @@ class Controller:
         self.task_config: TaskConfig = TaskConfig()
         self.train_dataset = Dataset()
         self.evaluate_dataset = Dataset()
+
+        self.trainer = None
 
     def config_hyper_parameters(self,
                                 lr: float = 0.1,
@@ -33,7 +35,7 @@ class Controller:
                                            regularization_level=regularization_level, epochs=epochs,
                                            batch_size=batch_size, optimizer_parameter_dict=optimizer_parameter_dict,
                                            scheduler_parameter_dict=scheduler_parameter_dict,
-                                           word_vector_size = word_vector_size)
+                                           word_vector_size=word_vector_size)
 
     def config_path(self, data_paths: list[str] = None):
         self.data_config.config(data_paths=data_paths)
@@ -44,13 +46,14 @@ class Controller:
     def config_task(self, task_type: str = None):
         self.task_config.config(task_type=task_type)
 
-    def train(self):
+    def prepare_trainer(self):
         if self.__all_config_done():
             self.hyper_parameter_config.get_optimizer().set_parameters(self.model_config.get_model().parameters())
             is_transformer = False
 
             if self.task_config.get_task_type() == 'Image Classification':
-                self.train_dataset.load_image_dir(self.data_config.get_data_path()[0], shuffle=self.data_config.get_shuffle())
+                self.train_dataset.load_image_dir(self.data_config.get_data_path()[0],
+                                                  shuffle=self.data_config.get_shuffle())
                 self.evaluate_dataset.load_image_dir(self.data_config.get_data_path()[1])
             elif self.task_config.get_task_type() == 'MNIST':
                 mnist_dataset = MnistDataset()
@@ -63,26 +66,31 @@ class Controller:
                 sentence_loader = SentenceLoader(word_vector_size=self.hyper_parameter_config.get_word_vector_size())
                 sentence_loader.load_sentences(self.data_config.get_data_path()[:2],
                                                self.data_config.get_data_path()[2:])
-                train_dataloader = copy.deepcopy(sentence_loader).config(True,
-                                                                         batch_size=self.hyper_parameter_config.get_batch_size())
-                evaluate_dataloader = copy.deepcopy(sentence_loader).config(False,
-                                                                            batch_size=self.hyper_parameter_config.get_batch_size())
+                train_dataloader = (copy.deepcopy(sentence_loader).
+                                    config(True, batch_size=self.hyper_parameter_config.get_batch_size()))
+                evaluate_dataloader = (copy.deepcopy(sentence_loader).
+                                       config(False, batch_size=self.hyper_parameter_config.get_batch_size()))
             else:
                 train_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
-                                           dataset=self.train_dataset)
+                                               dataset=self.train_dataset)
                 evaluate_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
-                                              dataset=self.evaluate_dataset)
+                                                  dataset=self.evaluate_dataset)
 
-            trainer = Trainer(model=self.model_config.get_model(),
-                              optimizer=self.hyper_parameter_config.get_optimizer(),
-                              scheduler=self.hyper_parameter_config.get_scheduler(),
-                              loss_fun=self.hyper_parameter_config.get_loss_func(),
-                              epochs=self.hyper_parameter_config.get_epochs(),
-                              batch_size=self.hyper_parameter_config.get_batch_size(),
-                              train_dataloader=train_dataloader,
-                              evaluate_dataloader=evaluate_dataloader,
-                              is_transformer=is_transformer)
-            trainer.train()
+            self.trainer = Trainer(model=self.model_config.get_model(),
+                                   optimizer=self.hyper_parameter_config.get_optimizer(),
+                                   scheduler=self.hyper_parameter_config.get_scheduler(),
+                                   loss_fun=self.hyper_parameter_config.get_loss_func(),
+                                   epochs=self.hyper_parameter_config.get_epochs(),
+                                   batch_size=self.hyper_parameter_config.get_batch_size(),
+                                   train_dataloader=train_dataloader,
+                                   evaluate_dataloader=evaluate_dataloader,
+                                   is_transformer=is_transformer)
+
+    def train(self):
+        if self.trainer is None:
+            st.write('trainer is not prepared!')
+            return
+        self.trainer.train()
 
     def predict(self, x: Tensor):
         return self.model_config.get_model()(x)

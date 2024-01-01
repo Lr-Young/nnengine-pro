@@ -88,7 +88,7 @@ with st.sidebar:
                 st.write(f"参数如下：\n"
                          f"momentum={st.session_state.optimizer_parameter_dict['momentum']}")
 
-    scheduler = st.selectbox("**调度器**", ('MultiStepLR', 'StepLR', 'Exponential', 'Cosine', 'ReduceLROnPlateau'))
+    scheduler = st.selectbox("**调度器**", ('None', 'MultiStepLR', 'StepLR', 'Exponential', 'Cosine', 'ReduceLROnPlateau'))
     if scheduler == 'MultiStepLR':
         with st.form('MultiStepLR_parameters'):
             st.write("**请选择MultiStepLR调度器的参数**")
@@ -171,6 +171,8 @@ with st.sidebar:
                 st.write(f"参数如下：\n"
                          f"lr_decay={st.session_state.scheduler_parameter_dict['lr_decay']}\n"
                          f"patience={st.session_state.scheduler_parameter_dict['patience']}")
+    elif scheduler == 'None':
+        st.session_state.scheduler_parameter_dict['__configured'] = 'None'
 
     loss_func = st.selectbox("**损失函数**", ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'))
     epochs = st.number_input("**训练轮次**", min_value=1, value=5, placeholder="[请输入参数]")
@@ -221,7 +223,6 @@ with st.sidebar:
             st.session_state.scheduler_parameter_dict.clear()
             st.session_state.optimizer_parameter_dict['__configured'] = ''
             st.session_state.scheduler_parameter_dict['__configured'] = ''
-
 
             st.success("超参数配置完成！", icon="✅")
 

@@ -100,5 +100,9 @@ with st.container(border=True):
 train = st.button('开始训练！', type='primary')
 if train:
     st.session_state.controller.config_task('Image Classification')
+    with st.status('训练前准备...'):
+        st.write('准备训练器')
+        st.session_state.controller.prepare_trainer()
+        st.write('准备训练器完成✅')
     st.session_state.controller.train()
 
