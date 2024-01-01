@@ -5,7 +5,6 @@ import shutil
 import streamlit as st
 import pickle
 import zipfile
-from tkinter import filedialog
 
 from lightGE.core.nn import Model
 
@@ -21,8 +20,8 @@ if 'classification_model_path' not in st.session_state:
 if 'hyper_param_dict' not in st.session_state:
     st.session_state.hyper_param_dict = dict()
 
-if 'model_create_repr' not in st.session_state:
-    st.session_state.model_create_repr = ''
+if 'model_repr' not in st.session_state:
+    st.session_state.model_repr = ''
 
 if 'classification_training_set_uploaded' not in st.session_state:
     st.session_state.classification_training_set_uploaded = False

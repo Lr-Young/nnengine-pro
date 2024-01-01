@@ -10,7 +10,6 @@ from lightGE.utils.trainer_config import Trainer_Config
 from lightGE.core import Tensor, MNIST
 from lightGE.utils import Trainer
 from lightGE.compoment.dataloader import MnistDataset
-from tkinter import filedialog
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 check_predict = False
@@ -18,6 +17,15 @@ uploaded_file = None
 
 # -- Set page config
 pagetitle = 'nnengine-Mnist'
+
+if 'model_repr' not in st.session_state:
+    st.session_state.model_repr = ''
+
+if 'model_create_time' not in st.session_state:
+    st.session_state.model_create_time = None
+
+if 'model' not in st.session_state:
+    st.session_state.model = None
 
 st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
 
@@ -41,13 +49,14 @@ with st.sidebar:
 
     with tab_eval:
         st.header("模型预测")
-
-        choose = st.button("选择模型文件")
-        if choose:
-            model_file_path = filedialog.askopenfilename()
-            model = pickle.load(open(model_file_path, 'rb'))
-        else:
+        if st.session_state.model is None:
+            st.subheader('当前未选择模型，使用默认MNIST()模型', divider='blue')
             model = MNIST()
+            st.code(model.__repr__())
+        else:
+            st.subheader('当前模型', divider='blue')
+            st.code(st.session_state.model_repr)
+            model = st.session_state.model
 
         uploaded_file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg"])
 

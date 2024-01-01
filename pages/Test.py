@@ -1,6 +1,5 @@
 import pickle
 import threading
-from tkinter import filedialog
 
 import streamlit as st
 from lightGE.data import Dataset, DataLoader
@@ -19,11 +18,11 @@ pagetitle = 'nnengine-Test'
 
 st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
 
-if 'model_path' not in st.session_state:
-    st.session_state.model_path = ''
-
 if 'model_repr' not in st.session_state:
     st.session_state.model_repr = ''
+
+if 'model' not in st.session_state:
+    st.session_state.model = None
 
 # 创建一个空列表来存储日志消息
 log_messages = []
@@ -139,12 +138,6 @@ def click_download():
     st.session_state.download = True
 
 
-def choose_model_path():
-    file_path = filedialog.askopenfilename()
-    st.session_state.model_path = file_path
-
-
-
 with st.sidebar:
     epoch = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
     batch = st.number_input("**选择batch大小:**", value=10, placeholder="Type a number...")
@@ -157,19 +150,9 @@ with st.sidebar:
     checked = st.button(':sparkles: :rainbow[Start Train]')
 
 st.title("模型训练")
-col1, col2 = st.columns(2)
-with col1:
-    st.button('选择模型', on_click=choose_model_path)
-with col2:
-    st.write(f'模型位置：{st.session_state.model_path}')
-
-
-if st.session_state.model_path != "":
-    [m] = pickle.load(open(st.session_state.model_path, 'rb'))
-    st.session_state.model_repr = m.__repr__()
-    if st.session_state.model_repr != '':
-        st.write("选择的模型如下：")
-        st.code(st.session_state.model_repr)
+st.subheader('当前模型', divider='blue')
+st.code(st.session_state.model_repr)
+m = st.session_state.model
 
 if checked:
     start = True
