@@ -81,7 +81,6 @@ class Trainer(object):
             loss.backward()
             self.optimizer.step()
             losses.append(loss.data)
-            st.write(f'{loss.data}\n{type(loss.data)}')
 
             description = "Epoch: {} ".format(epoch_idx) + \
                           "Batch: {}/{} ".format(batch_idx, len(train_dataloader)) + \
