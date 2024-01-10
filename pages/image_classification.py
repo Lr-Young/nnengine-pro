@@ -57,6 +57,7 @@ with st.sidebar:
     with st.container(border=True):
         st.json(st.session_state.hyper_param_dict)
 
+st.title("Image Classification")
 train_tab, prediction_tab = st.tabs(['图像分类任务-模型训练', '图像分类任务-模型预测'])
 
 with train_tab:
@@ -88,8 +89,13 @@ with train_tab:
                     shutil.rmtree(new_dir)
                 os.makedirs(new_dir)
                 zip_file.extractall(new_dir)
-                st.write('解压zip文件完成✅')
                 st.session_state.classification_training_set_dir = os.path.join(new_dir, dir_name)
+                if st.session_state.classification_training_set_dir != '' \
+                        and st.session_state.classification_test_set_dir != '':
+                    st.session_state.controller.config_data_path('Image Classification',
+                                                                 [st.session_state.classification_training_set_dir,
+                                                                  st.session_state.classification_test_set_dir])
+                st.write('解压zip文件完成✅')
             st.session_state.classification_training_set_uploaded = False
 
         uploaded_test_file = st.file_uploader('选择测试集zip文件', type='.zip', on_change=test_set_uploaded)
@@ -105,21 +111,19 @@ with train_tab:
                     shutil.rmtree(new_dir)
                 os.makedirs(new_dir)
                 zip_file.extractall(new_dir)
-                st.write('解压zip文件完成✅')
                 st.session_state.classification_test_set_dir = os.path.join(new_dir, dir_name)
+                if st.session_state.classification_training_set_dir != '' \
+                        and st.session_state.classification_test_set_dir != '':
+                    st.session_state.controller.config_data_path('Image Classification',
+                                                                 [st.session_state.classification_training_set_dir,
+                                                                  st.session_state.classification_test_set_dir])
+                st.write('解压zip文件完成✅')
             st.session_state.classification_test_set_uploaded = False
 
-        if st.session_state.classification_training_set_dir != '' \
-                and st.session_state.classification_test_set_dir != '':
-            with st.status('处理数据集中...'):
-                st.session_state.controller.config_data_path('Image Classification',
-                                                             [st.session_state.classification_training_set_dir,
-                                                              st.session_state.classification_test_set_dir])
-                types_dict = st.session_state.controller.get_index_to_label()
-                st.write('数据集处理完成✅')
-            with st.container(border=True):
-                st.write(f'当前数据集的类别数：{len(types_dict)}')
-                st.json(types_dict)
+    types_dict = st.session_state.controller.get_index_to_label()
+    with st.container(border=True):
+        st.write(f'当前数据集的类别数：{len(types_dict)}')
+        st.json(types_dict)
 
     train = st.button('开始训练！', type='primary')
     if train:

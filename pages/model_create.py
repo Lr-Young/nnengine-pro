@@ -7,6 +7,7 @@ from datetime import datetime
 import json
 # Store the initial value of widgets in session state
 from lightGE.compoment.model_creator import ModelCreator
+from lightGE.compoment.controller import Controller
 from lightGE.core.nn import Model
 
 # -- Set page config
@@ -35,6 +36,9 @@ if 'model' not in st.session_state:
 
 if 'model_uploaded' not in st.session_state:
     st.session_state.model_uploaded = False
+    
+if 'controller' not in st.session_state:
+    st.session_state.controller = Controller()
 
 name_dict = {
     "Linear": {

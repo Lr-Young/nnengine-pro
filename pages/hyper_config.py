@@ -26,7 +26,7 @@ if 'controller' not in st.session_state:
 with st.sidebar:
     st.header('超参数设置', divider='rainbow')
 
-    lr = st.number_input("**学习率**", min_value=0.00001, value=0.1, placeholder='[请输入参数]')
+    lr = st.number_input("**学习率**", min_value=0.00001, value=0.001, placeholder='[请输入参数]')
 
     optimizer = st.selectbox("**优化器**", ('SGD', 'Adam', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
 
