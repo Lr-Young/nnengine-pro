@@ -9,7 +9,7 @@ from lightGE.core import Tensor, MNIST
 
 from lightGE.compoment.dataloader import MnistDataset
 
-title = 'Minist Train'
+title = 'Mnist Train'
 st.set_page_config(page_title=title, page_icon=":eyeglasses:")
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB

@@ -1,1 +1,1 @@
-from lightGE.data.mnist.minist import MnistDataset
+from lightGE.data.mnist.mnist import MnistDataset

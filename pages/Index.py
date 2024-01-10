@@ -39,7 +39,7 @@ with st.container(border=True):
     flag2 = st.button(':bulb: 开始探索',key=2)
     if flag2:
         # TODO predict
-        switch_page("Minist Train")
+        switch_page("Mnist Train")
 st.subheader('机器翻译:slot_machine:', divider='violet')
 st.image(task3_path, task3_caption)
 with st.container(border=True):
