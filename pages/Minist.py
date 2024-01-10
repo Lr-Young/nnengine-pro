@@ -108,7 +108,7 @@ if check_predict:
                 con2 = st.container(border=True)
                 with con2:
                     st.header("预测结果")
-                    st.markdown('**预测数字: {}**'.format(y_pred))
+                    st.markdown('#### **预测数字: :blue[{}]**'.format(y_pred))
 
     # # 显示前3个图像和它们的预测
     # for i in range(3):
