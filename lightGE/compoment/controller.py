@@ -19,6 +19,7 @@ class Controller:
         self.evaluate_dataset = Dataset()
 
         self.trainer = None
+        self.is_transformer = False
 
     def config_hyper_parameters(self,
                                 lr: float = 0.1,
@@ -37,32 +38,28 @@ class Controller:
                                            scheduler_parameter_dict=scheduler_parameter_dict,
                                            word_vector_size=word_vector_size)
 
-    def config_path(self, data_paths: list[str] = None):
+    def config_data_path(self, task: str, data_paths: list[str] = None):
+        self.task_config.config(task)
         self.data_config.config(data_paths=data_paths)
+        if self.task_config.get_task_type() == 'Image Classification':
+            self.train_dataset.load_image_dir(self.data_config.get_data_path()[0],
+                                              shuffle=self.data_config.get_shuffle())
+            self.evaluate_dataset.load_image_dir(self.data_config.get_data_path()[1])
+        elif self.task_config.get_task_type() == 'MNIST':
+            mnist_dataset = MnistDataset()
+            mnist_dataset.load_data(self.data_config.get_data_path()[0])
+            self.train_dataset, self.evaluate_dataset = mnist_dataset.split(0.7)
+        elif self.task_config.get_task_type() == 'Transformer':
+            self.is_transformer = True
 
     def config_model(self, model: Model):
         self.model_config.config(model=model)
 
-    def config_task(self, task_type: str = None):
-        self.task_config.config(task_type=task_type)
-
     def prepare_trainer(self):
         if self.__all_config_done():
             self.hyper_parameter_config.get_optimizer().set_parameters(self.model_config.get_model().parameters())
-            is_transformer = False
 
-            if self.task_config.get_task_type() == 'Image Classification':
-                self.train_dataset.load_image_dir(self.data_config.get_data_path()[0],
-                                                  shuffle=self.data_config.get_shuffle())
-                self.evaluate_dataset.load_image_dir(self.data_config.get_data_path()[1])
-            elif self.task_config.get_task_type() == 'MNIST':
-                mnist_dataset = MnistDataset()
-                mnist_dataset.load_data(self.data_config.get_data_path()[0])
-                self.train_dataset, self.evaluate_dataset = mnist_dataset.split(0.7)
-            elif self.task_config.get_task_type() == 'Transformer':
-                is_transformer = True
-
-            if is_transformer:
+            if self.is_transformer:
                 sentence_loader = SentenceLoader(word_vector_size=self.hyper_parameter_config.get_word_vector_size())
                 sentence_loader.load_sentences(self.data_config.get_data_path()[:2],
                                                self.data_config.get_data_path()[2:])
@@ -84,7 +81,7 @@ class Controller:
                                    batch_size=self.hyper_parameter_config.get_batch_size(),
                                    train_dataloader=train_dataloader,
                                    evaluate_dataloader=evaluate_dataloader,
-                                   is_transformer=is_transformer)
+                                   is_transformer=self.is_transformer)
 
     def train(self):
         if self.trainer is None:
@@ -94,6 +91,15 @@ class Controller:
 
     def predict(self, x: Tensor):
         return self.model_config.get_model()(x)
+
+    def get_label_by_index(self, index: int):
+        if self.train_dataset.get_label(index) == '':
+            st.error('train dataset and test dataset not configured!', icon="🚨")
+        else:
+            return self.train_dataset.get_label(index)
+
+    def get_index_to_label(self):
+        return self.train_dataset.index_to_label
 
     def __all_config_done(self):
         if not self.hyper_parameter_config.config_done:

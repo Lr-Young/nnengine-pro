@@ -72,9 +72,8 @@ if check_train:
                                                  loss_func=loss_func,
                                                  epochs=epochs,
                                                  batch_size=batch)
-    controller_component.config_path(data_paths=[dataDir])
+    controller_component.config_data_path('MNIST', data_paths=[dataDir])
     controller_component.config_model(model=model)
-    controller_component.config_task("MNIST")
 
     controller_component.train()
     end = True

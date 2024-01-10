@@ -51,6 +51,12 @@ class Dataset(object):
             self.index_to_label[self.label_index] = label_name
             self.label_index += 1
 
+    def get_label(self, index: int):
+        if index not in self.index_to_label:
+            return ''
+        else:
+            return self.index_to_label[index]
+
     def __len__(self):
         return len(self.x)
 

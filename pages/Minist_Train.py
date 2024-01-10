@@ -15,8 +15,7 @@ if check_train:
     model = MNIST()
     cache_path = 'tmp/mnist.pkl'
     controller = st.session_state.controller
-    controller.config_path(data_paths=[dataDir])
+    controller.config_data_path('MNIST', data_paths=[dataDir])
     controller.config_model(model=model)
-    controller.config_task("MNIST")
     controller.prepare_trainer()
     controller.train()
