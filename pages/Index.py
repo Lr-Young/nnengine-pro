@@ -1,9 +1,5 @@
-import os
-from pathlib import Path
 
 import streamlit as st
-from streamlit_card import card
-from streamlit_carousel import carousel
 from streamlit_extras.switch_page_button import switch_page
 
 title = 'Index'

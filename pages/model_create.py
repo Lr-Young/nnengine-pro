@@ -1,13 +1,9 @@
 import streamlit as st
 import pandas as pd
 import pickle
-import os
 from datetime import datetime
 
-import json
-
 # Store the initial value of widgets in session state
-import lightGE.core.nn
 from lightGE.compoment.model_creator import ModelCreator
 from lightGE.compoment.controller import Controller
 from lightGE.core.nn import Model

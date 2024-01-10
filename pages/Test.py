@@ -1,15 +1,12 @@
-import pickle
-import threading
 
 import streamlit as st
 from lightGE.data import Dataset, DataLoader
 from lightGE.utils import OptimizerFactory, LossFuncFactory
-from lightGE.core.nn import Linear
-from lightGE.utils.scheduler import MultiStepLR, StepLR, Exponential, Cosine
+from lightGE.utils.scheduler import MultiStepLR
 from streamlit_echarts import st_echarts, JsCode
 import numpy as np
 
-from lightGE.utils import SGD, Trainer
+from lightGE.utils import Trainer
 
 import logging
 

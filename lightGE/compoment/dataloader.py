@@ -1,7 +1,6 @@
 import gzip
 
 import numpy as np
-import pickle
 import os
 from PIL import Image
 from deprecated import deprecated

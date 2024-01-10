@@ -11,7 +11,6 @@ import numpy as np
 
 # Transformer模型
 from lightGE.data.segmentation.segmentation import add_start_end_token
-from lightGE.data.sentenceloader import SentenceLoader
 
 
 class Transformer(Model):

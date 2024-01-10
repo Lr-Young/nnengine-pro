@@ -1,13 +1,15 @@
 
 import streamlit as st
 from lightGE.core.nn import LinearEndSequential, Conv2d, MaxPool2d, AvgPool2d, LSTM, Tanh, Sigmoid, ReLu, \
-    Softmax, BatchNorm1d, BatchNorm2d, Dropout2d
+    Softmax, BatchNorm1d, BatchNorm2d, Dropout2d, Dropout, Linear, Model
 from lightGE.core.mnist import MNIST
-from lightGE.core.transformer.transformer import *
-from lightGE.core.transformer.decoder import *
-from lightGE.core.transformer.encoder import *
-from lightGE.core.transformer.add_norm import *
-from lightGE.core.transformer.attention import *
+from lightGE.core.transformer.embedding import PositionalEmbedding
+from lightGE.core.transformer.feed_forward import FeedForward
+from lightGE.core.transformer.transformer import Transformer
+from lightGE.core.transformer.decoder import DecoderBlock, Decoder
+from lightGE.core.transformer.encoder import EncoderBlock, Encoder
+from lightGE.core.transformer.add_norm import AddNorm
+from lightGE.core.transformer.attention import SelfAttention, MultiAttention
 
 
 class ModelCreator:

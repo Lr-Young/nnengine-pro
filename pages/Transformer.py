@@ -1,18 +1,9 @@
 import os
-import pickle
-import shutil
 from io import StringIO
 
 import streamlit as st
-import copy
-
-from lightGE.data.sentenceloader import SentenceLoader
 from lightGE.core.transformer.transformer import Transformer, predict
-from lightGE.utils.optimizer import Adam
-from lightGE.utils.trainer import Trainer
-from lightGE.utils.loss import multi_classification_cross_entropy_loss
 from lightGE.compoment.controller import Controller
-from lightGE.compoment.dataloader import SentenceLoader
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 check_eval = False
@@ -244,9 +235,11 @@ with prediction_tab:
         if st.session_state.controller.sentence_loader is None:
             st.error('请先配置数据集！', icon="🚨")
         model = st.session_state.controller.model_config.get_model()
-        if len(model.sub_models)  == 1 and isinstance(model.sub_models['0'], Transformer):
-            out = predict(input_text, st.session_state.controller.sentence_loader, model.sub_models['0'])
-            out = out.replace('[END]', '')
+        if len(model.sub_models)  == 1 and type(model.sub_models['0']).__name__ == 'Transformer':
+            with st.status('正在预测...'):
+                out = predict(input_text, st.session_state.controller.sentence_loader, model.sub_models['0'])
+                out = out.replace('[END]', '')
+                st.write('预测完成✅')
             st.subheader("输出结果")
             st.markdown(f'**{out}**')
         else:
