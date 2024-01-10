@@ -30,4 +30,4 @@ __pycache__/
 config.json
 /res/zip_unpack
 /res
-!/res/simple_translation/simple_translation_5.sentenceloader
+!/res/simple_translation/

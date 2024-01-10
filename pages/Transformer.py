@@ -74,8 +74,8 @@ if check_train:
     end = True
 
 if check_eval:
-    out = predict(input_text, "res/simple_translation/simple_translation_en.txt.sentenceloader",
-                  "tmp/translation_simple.pkl")
+    out = predict(input_text, "res/simple_translation/simple_translation_5.sentenceloader",
+                  "tmp/translation_simple_5.pkl")
     out = out.replace('[END]', '')
     st.subheader("输出结果")
     st.markdown(f'**{out}**')

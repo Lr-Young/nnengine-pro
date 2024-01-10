@@ -100,8 +100,8 @@ def predict(english, sentence_loader_path, model_path):
 
 if __name__ == '__main__':
     english = input()
-    out = predict(english, "../../../res/simple_translation/simple_translation_en.txt.sentenceloader",
-            "../../../tmp/translation_simple.pkl")
+    out = predict(english, "../../../res/simple_translation/simple_translation_5.sentenceloader",
+                  "../../../tmp/translation_simple_5.pkl")
     sys.exit(0)
     batch = 10
     sentence_len = 10
