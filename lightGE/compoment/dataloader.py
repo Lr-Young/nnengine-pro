@@ -35,8 +35,8 @@ class Dataset(object):
                     y.append(self.label_to_index[sub_dir_name])
 
         self.x = np.array(x)
-        self.x = self.x.transpose(0, 3, 1, 2) # (B, C, H, W)
-        self.x = self.x / 255. # 归一化
+        self.x = self.x.transpose(0, 3, 1, 2)  # (B, C, H, W)
+        self.x = self.x / 255.  # 归一化
 
         y = np.array(y)
         y_vec = np.zeros((len(y), len(self.label_to_index)), dtype=np.float64)
@@ -44,6 +44,12 @@ class Dataset(object):
             y_vec[i, label] = 1.0
         self.y = y_vec
         self.shuffle = shuffle
+
+        # 数据集顺序打乱
+        data_index = np.arange(self.x.shape[0])
+        np.random.shuffle(data_index)
+        self.x = self.x[data_index, :, :, :]
+        self.y = self.y[data_index]
 
     def __add_new_label(self, label_name: str):
         if label_name not in self.label_to_index:

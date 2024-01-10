@@ -11,6 +11,9 @@ st.set_page_config(page_title=apptitle, page_icon=":eyeglasses:")
 if 'controller' not in st.session_state:
     st.session_state.controller = Controller()
 
+if 'hyper_param_dict' not in st.session_state:
+    st.session_state.hyper_param_dict = dict()
+
 
 if __name__ == '__main__':
     # Title the app

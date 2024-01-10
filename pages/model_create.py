@@ -392,6 +392,8 @@ uploaded_file = st.file_uploader('上传已有模型', on_change=upload_model)
 if st.session_state.model_uploaded and uploaded_file is not None:
     with st.status('模型处理中...'):
         model = pickle.loads(uploaded_file.read())
+        if isinstance(model, list):
+            model = model[0]
         if isinstance(model, Model):
             st.session_state.model = model
             st.session_state.controller.config_model(model)
