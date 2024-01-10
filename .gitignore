@@ -23,11 +23,11 @@ __pycache__/
 **/__pycache__
 
 ### Model ###
-tmp/*.pkl
+
 
 ### Token ###
-*.sentenceloader
 *.segmented
 config.json
 /res/zip_unpack
 /res
+!/res/simple_translation/simple_translation_5.sentenceloader
