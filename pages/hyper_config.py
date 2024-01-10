@@ -20,6 +20,9 @@ if 'tmp_milestones' not in st.session_state:
 if 'hyper_param_dict' not in st.session_state:
     st.session_state.hyper_param_dict = dict()
 
+if 'controller' not in st.session_state:
+    st.session_state.controller = Controller()
+
 with st.sidebar:
     st.header('超参数设置', divider='rainbow')
 
