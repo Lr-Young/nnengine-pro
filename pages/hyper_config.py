@@ -249,7 +249,7 @@ with st.container(border=True):
         '手写数字识别利用深度学习模型将手写数字转化为可识别的数字形式。这项技术被广泛应用在验证码识别、手写笔记转文字等场景。')
     flag2 = st.button(':bulb: 开始探索',key=2)
     if flag2:
-        switch_page("Minist Train")
+        switch_page("Minist")
 
 with st.container(border=True):
     st.subheader('机器翻译:slot_machine:')
