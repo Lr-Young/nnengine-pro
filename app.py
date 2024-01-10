@@ -33,7 +33,7 @@ if __name__ == '__main__':
                     '调整超参数，并监控训练过程中的指标变化。')
         flag2 = st.button(':point_up_2: 开始训练', key=2)
         if flag2:
-            switch_page("Parameter Config")
+            switch_page("Hyper Config")
     # 模型预测
     st.subheader('2.2 模型预测:magic_wand:', divider='violet')
     with st.container(border=True):
@@ -42,7 +42,7 @@ if __name__ == '__main__':
                     '并在页面上方选择所需的模型，即可获得快速准确的预测结果。')
         flag3 = st.button(':point_up_2: 开始预测', key=3)
         if flag3:
-            switch_page("Parameter Config")
+            switch_page("Hyper Config")
 
 
     # 帮助文档
