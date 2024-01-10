@@ -35,6 +35,8 @@ if 'controller' not in st.session_state:
 if 'mnist_image_uploaded' not in st.session_state:
     st.session_state.mnist_image_uploaded = False
 
+if 'hyper_param_dict' not in st.session_state:
+    st.session_state.hyper_param_dict = dict()
 st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
 
 
@@ -48,18 +50,20 @@ def choose_mnist_model():
     st.session_state.model_repr = st.session_state.model.__repr__()
     st.session_state.model_create_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+
+choose_mnist_model()
 with st.sidebar:
-    st.subheader('当前选择模型', divider='blue')
-    st.code(st.session_state.model_repr)
     st.subheader('当前超参数配置', divider='blue')
     with st.container(border=True):
         st.json(st.session_state.hyper_param_dict)
 
-st.title("Minist")
+st.title("Mnist")
 st.session_state.controller.config_data_path('MNIST', data_paths=['./res/mnist/'])
 train_tab, prediction_tab = st.tabs(['手写数字识别任务-模型训练', '手写数字识别任务-模型预测'])
 with train_tab:
-    st.button('使用MNIST默认模型', on_click=choose_mnist_model)
+    st.subheader('当前选择模型', divider='blue')
+    with st.expander("模型结构"):
+        st.code(st.session_state.model_repr)
     train = st.button('开始训练！', type='primary')
     if train:
         with st.status('训练前准备...'):
@@ -71,6 +75,25 @@ with train_tab:
 with prediction_tab:
     image = None
     y_pred = None
+    controller_component = Controller()
+    model_path = st.text_input('**数据路径：**', value="tmp/mnist.pkl", placeholder="Type dataset path...",
+                               help='默认模型路径为tmp/mnist.pkl')
+    if model_path != 'tmp/mnist.pkl':
+        [model, opt, sche] = pickle.load(open(model_path, 'rb'))
+        st.session_state.model = model
+        st.subheader('当前模型', divider='blue')
+        with st.expander("模型结构"):
+            st.code(st.session_state.model_repr)
+    else:
+        st.subheader('当前未选择模型，使用默认MNIST()模型', divider='blue')
+        [model, opt, sche] = pickle.load(open('tmp/mnist.pkl', 'rb'))
+        with st.expander("模型结构"):
+            st.code(model.__repr__())
+    controller_component.config_model(model=model)
+    mnist_dataset = MnistDataset()
+    mnist_dataset.load_data('./res/mnist/')
+    train_dataset, eval_dataset = mnist_dataset.split(0.9)
+
     uploaded_image_file = st.file_uploader('选择待预测的图片', type=["png", "jpg", "jpeg"], on_change=image_uploaded)
     if st.session_state.mnist_image_uploaded and uploaded_image_file is not None:
         with st.status('图片处理中...'):
@@ -82,10 +105,9 @@ with prediction_tab:
             img_array = np.array(image) / 255.0  # 归一化
             # 将图片转换为模型需要的格式
             img_tensor = Tensor(img_array.reshape(1, 1, 28, 28))  # 添加额外的批处理和通道维度
-            y_pred = st.session_state.controller.predict(img_tensor)
+            y_pred = controller_component.predict(img_tensor)
             y_pred = np.argmax(y_pred.data, axis=1)[0]
         st.session_state.mnist_image_uploaded = False
-
 
     col_pic, col_res = st.columns(2)
     with col_pic:
@@ -95,7 +117,7 @@ with prediction_tab:
             # 显示上传的图片
             if image is None:
                 st.write('请上传图片')
-            else :
+            else:
                 st.image(image, caption="上传的图片", use_column_width=True)
     with col_res:
         # 显示预测结果

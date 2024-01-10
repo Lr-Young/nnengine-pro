@@ -55,12 +55,12 @@ if __name__ == '__main__':
 步骤：机器翻译是将一种语言的文本翻译成另一种语言的任务。在这个过程中，数据集的选择和准备至关重要，同时需要选择适合翻译任务的模型，并进行相应的配置和训练过程。
     ''')
     st.subheader('示例代码')
-    st.markdown('下面的代码展示了如何训练手写识别数字集Minist。')
+    st.markdown('下面的代码展示了如何训练手写识别数字集Mnist。')
     st.code('''
     import streamlit as st
 from lightGE.core import MNIST
 
-title = 'Minist Train'
+title = 'Mnist Train'
 st.set_page_config(page_title=title, page_icon=":eyeglasses:")
 
 with st.sidebar:
