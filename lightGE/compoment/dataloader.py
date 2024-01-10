@@ -238,8 +238,6 @@ class SentenceLoader(DataLoader):
         self.tgt_word2vec.train(tgt_sentences, total_examples=self.tgt_word2vec.corpus_count,
                                 epochs=self.tgt_word2vec.epochs)
 
-        pickle.dump(self, open(source_paths[0] + ".sentenceloader", "wb"))
-
     def src_sentence_matrix(self, sentence: str) -> np.array:
         if len(self.src_word2vec.wv.key_to_index) == 0:
             print("src_word2vec not trained !")

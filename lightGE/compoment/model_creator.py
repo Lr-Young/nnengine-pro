@@ -1,6 +1,7 @@
 
 import streamlit as st
-from lightGE.core.nn import *
+from lightGE.core.nn import LinearEndSequential, Conv2d, MaxPool2d, AvgPool2d, LSTM, Tanh, Sigmoid, ReLu, \
+    Softmax, BatchNorm1d, BatchNorm2d, Dropout2d
 from lightGE.core.mnist import MNIST
 from lightGE.core.transformer.transformer import *
 from lightGE.core.transformer.decoder import *

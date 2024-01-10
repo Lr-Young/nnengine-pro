@@ -5,7 +5,9 @@ import os
 from datetime import datetime
 
 import json
+
 # Store the initial value of widgets in session state
+import lightGE.core.nn
 from lightGE.compoment.model_creator import ModelCreator
 from lightGE.compoment.controller import Controller
 from lightGE.core.nn import Model
@@ -392,8 +394,6 @@ uploaded_file = st.file_uploader('上传已有模型', on_change=upload_model)
 if st.session_state.model_uploaded and uploaded_file is not None:
     with st.status('模型处理中...'):
         model = pickle.loads(uploaded_file.read())
-        if isinstance(model, list):
-            model = model[0]
         if isinstance(model, Model):
             st.session_state.model = model
             st.session_state.controller.config_model(model)
@@ -409,4 +409,5 @@ if st.session_state.model_repr != '':
         st.success(f'{st.session_state.model_create_time} 模型创建成功！', icon="✅")
         st.write("当前模型如下：")
         st.code(st.session_state.model_repr)
+        print(st.session_state.model)
         st.download_button('下载模型', data=pickle.dumps(st.session_state.model), file_name=f"{model_name}.model")

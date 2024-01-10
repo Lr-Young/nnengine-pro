@@ -180,6 +180,7 @@ with st.sidebar:
     loss_func = st.selectbox("**损失函数**", ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'))
     epochs = st.number_input("**训练轮次**", min_value=1, value=5, placeholder="[请输入参数]")
     batch_size = st.number_input("**批处理大小**", min_value=1, value=10, placeholder='[请输入参数]')
+    word_vector_size = st.number_input("**词嵌入向量维度（针对机器翻译任务）**", min_value=1, value=512, placeholder='[请输入参数]')
 
     finished_configuration = st.button("**完成配置**", type='primary')
     if finished_configuration:
@@ -195,6 +196,8 @@ with st.sidebar:
             st.error("请配置迭代伦茨！", icon="🚨")
         elif not batch_size:
             st.error("请配置批处理大小！", icon="🚨")
+        elif not word_vector_size:
+            st.error("请配置词嵌入向量维度！", icon="🚨")
         else:
             st.session_state.controller.config_hyper_parameters(
                 lr=lr,
@@ -204,7 +207,8 @@ with st.sidebar:
                 epochs=epochs,
                 batch_size=batch_size,
                 optimizer_parameter_dict=st.session_state.optimizer_parameter_dict,
-                scheduler_parameter_dict=st.session_state.scheduler_parameter_dict)
+                scheduler_parameter_dict=st.session_state.scheduler_parameter_dict,
+                word_vector_size=word_vector_size)
 
             st.session_state.hyper_param_dict.clear()
             st.session_state.hyper_param_dict['学习率'] = lr
@@ -221,6 +225,7 @@ with st.sidebar:
             st.session_state.hyper_param_dict['损失函数'] = loss_func
             st.session_state.hyper_param_dict['训练轮次'] = epochs
             st.session_state.hyper_param_dict['批处理大小'] = batch_size
+            st.session_state.hyper_param_dict['词嵌入向量维度'] = word_vector_size
 
             st.session_state.optimizer_parameter_dict.clear()
             st.session_state.scheduler_parameter_dict.clear()

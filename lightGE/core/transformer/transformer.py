@@ -28,7 +28,7 @@ class Transformer(Model):
         :param vocab_len:                word_vec的单词个数
         """
         super(Transformer, self).__init__()
-        self.model_size = n_inputs
+        self.word_vector_size = n_inputs
         self.positionalEmbedding = PositionalEmbedding(n_inputs, sentence_len)
         self.encoder = Encoder(block_num=encoder_block, batch=batch, sentence_len=sentence_len, n_inputs=n_inputs,
                                n_heads=n_heads, hidden_feedforward=hidden_feedforward, ndrop_prob=ndrop_prob)
@@ -82,11 +82,8 @@ class Transformer(Model):
         return out
 
 
-def predict(english, sentence_loader_path, model_path):
-    with open(sentence_loader_path, 'rb') as f:
-        sentence_loader: SentenceLoader = pickle.load(f)
-    [m, opt, sche] = pickle.load(open(model_path, 'rb'))
-    m.eval()
+def predict(english, sentence_loader, model: Model):
+    model.eval()
     tokens = add_start_end_token(english).strip().split()
     src_len = len(tokens)
     src = Tensor(np.array([[sentence_loader.src_word2vec.wv[tokens[i]].tolist()
@@ -94,7 +91,8 @@ def predict(english, sentence_loader_path, model_path):
                             else [0 for _ in range(sentence_loader.word_vector_size)]] for i in
                            range(sentence_loader.max_sentence_len)]
                           ).reshape(1, sentence_loader.max_sentence_len, -1), autograd=False)
-    out = m.predict(src, len=src_len, sentence_loader=sentence_loader)
+    out = model.predict(src, len=src_len, sentence_loader=sentence_loader)
+    model.train()
     return out
 
 

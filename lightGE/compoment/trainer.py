@@ -24,6 +24,7 @@ class Trainer(object):
                  train_dataloader: DataLoader = None, evaluate_dataloader: DataLoader = None,
                  is_transformer: bool = False):
         self.model = model
+        self.best_model = model
         self.optimizer = optimizer
         self.scheduler = scheduler
         self.loss_func = loss_fun
@@ -40,6 +41,7 @@ class Trainer(object):
         self.optimizer.set_parameters(self.model.parameters())
 
     def train(self):
+        print(type(self.model))
 
         min_eval_loss, best_epoch = float('inf'), 0
         for epoch_idx in range(self.epochs):
@@ -55,7 +57,7 @@ class Trainer(object):
 
             if eval_loss < min_eval_loss:
                 min_eval_loss = eval_loss
-                self.save_model(self.save_path)
+                self.best_model = self.model
                 best_epoch = epoch_idx
 
         logging.info("Best epoch: {}, Best validation loss: {}".format(best_epoch, min_eval_loss))
@@ -127,13 +129,6 @@ class Trainer(object):
         logging.info("Epoch:{}, Validation loss: {}".format(epoch_idx, np.mean(losses)))
 
         return np.mean(losses)
-
-    def load_model(self, cache_name):
-        [self.model, self.optimizer, self.scheduler] = pickle.load(open(cache_name, 'rb'))
-
-    def save_model(self, cache_name):
-        if cache_name != '':
-            pickle.dump([self.model, self.optimizer, self.scheduler], open(cache_name, 'wb'))
 
     def save_img(self):
         x = range(self.epochs)

@@ -3,6 +3,7 @@ from lightGE.utils.scheduler import Scheduler, SchedulerFactory
 from lightGE.utils.loss import LossFuncFactory, mseLoss
 from lightGE.core.nn import Model, Linear
 from lightGE.core.tensor import Tensor
+from lightGE.core.transformer import Transformer
 import streamlit as st
 from lightGE.compoment.trainer import Trainer
 from lightGE.compoment.dataloader import Dataset, ImageLoader, MnistDataset, SentenceLoader
@@ -17,6 +18,9 @@ class Controller:
         self.task_config: TaskConfig = TaskConfig()
         self.train_dataset = Dataset()
         self.evaluate_dataset = Dataset()
+
+        self.model = Model()
+        self.sentence_loader: SentenceLoader = None
 
         self.trainer = None
         self.is_transformer = False
@@ -50,30 +54,42 @@ class Controller:
             mnist_dataset.load_data(self.data_config.get_data_path()[0])
             self.train_dataset, self.evaluate_dataset = mnist_dataset.split(0.7)
         elif self.task_config.get_task_type() == 'Transformer':
+            if not self.hyper_parameter_config.config_done:
+                st.error('配置Transformer数据集之前请先完成超参数配置！', icon="🚨")
+            else:
+                self.sentence_loader = SentenceLoader(word_vector_size=self.hyper_parameter_config.get_word_vector_size())
+                self.sentence_loader.load_sentences(self.data_config.get_data_path()[:2],
+                                               self.data_config.get_data_path()[2:])
             self.is_transformer = True
 
     def config_model(self, model: Model):
         self.model_config.config(model=model)
 
     def prepare_trainer(self):
+        if self.is_transformer:
+            model = self.model_config.get_model()
+            if len(model.sub_models) == 1 and isinstance(model.sub_models['0'], Transformer):
+                self.model = model.sub_models['0']
+            else:
+                st.error('模型类型不是 Transformer，请重新配置模型', icon="🚨")
+                return
+
         if self.__all_config_done():
             self.hyper_parameter_config.get_optimizer().set_parameters(self.model_config.get_model().parameters())
 
             if self.is_transformer:
-                sentence_loader = SentenceLoader(word_vector_size=self.hyper_parameter_config.get_word_vector_size())
-                sentence_loader.load_sentences(self.data_config.get_data_path()[:2],
-                                               self.data_config.get_data_path()[2:])
-                train_dataloader = (copy.deepcopy(sentence_loader).
+                train_dataloader = (copy.deepcopy(self.sentence_loader).
                                     config(True, batch_size=self.hyper_parameter_config.get_batch_size()))
-                evaluate_dataloader = (copy.deepcopy(sentence_loader).
+                evaluate_dataloader = (copy.deepcopy(self.sentence_loader).
                                        config(False, batch_size=self.hyper_parameter_config.get_batch_size()))
             else:
                 train_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
                                                dataset=self.train_dataset)
                 evaluate_dataloader = ImageLoader(batch_size=self.hyper_parameter_config.get_batch_size(),
                                                   dataset=self.evaluate_dataset)
+                self.model = self.model_config.get_model()
 
-            self.trainer = Trainer(model=self.model_config.get_model(),
+            self.trainer = Trainer(model=self.model,
                                    optimizer=self.hyper_parameter_config.get_optimizer(),
                                    scheduler=self.hyper_parameter_config.get_scheduler(),
                                    loss_fun=self.hyper_parameter_config.get_loss_func(),
@@ -132,7 +148,7 @@ class HyperParameterConfig(Config):
         self.regularization_level: float = 0.1
         self.epochs: int = 100
         self.batch_size: int = 10
-        self.word_vector_size = 512
+        self.word_vector_size: int = 512
         # self.sentence_len =
 
     def config(self, lr=0.1, optimizer=None, scheduler=None, loss_func=None, regularization_level=0.1, epochs=100,

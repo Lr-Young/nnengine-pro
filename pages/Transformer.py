@@ -1,5 +1,11 @@
+import os
+import pickle
+import shutil
+from io import StringIO
+
 import streamlit as st
 import copy
+
 from lightGE.data.sentenceloader import SentenceLoader
 from lightGE.core.transformer.transformer import Transformer, predict
 from lightGE.utils.optimizer import Adam
@@ -18,64 +24,230 @@ dataDir = ['res/simple_translation/simple_translation_en.txt', 'res/simple_trans
 # -- Set page config
 pagetitle = 'nnengine-Transformer'
 
+if 'hyper_param_dict' not in st.session_state:
+    st.session_state.hyper_param_dict = dict()
+
+if 'model_repr' not in st.session_state:
+    st.session_state.model_repr = ''
+
+if 'model_create_time' not in st.session_state:
+    st.session_state.model_create_time = None
+
+if 'model' not in st.session_state:
+    st.session_state.model = None
+
+if 'controller' not in st.session_state:
+    st.session_state.controller = Controller()
+
+# 文件上传状态变量
+if 'transformer_training_src_uploaded' not in st.session_state:
+    st.session_state.transformer_training_src_uploaded = False
+
+if 'transformer_training_tgt_uploaded' not in st.session_state:
+    st.session_state.transformer_training_tgt_uploaded = False
+
+if 'transformer_eval_src_uploaded' not in st.session_state:
+    st.session_state.transformer_eval_src_uploaded = False
+
+if 'transformer_eval_tgt_uploaded' not in st.session_state:
+    st.session_state.transformer_eval_tgt_uploaded = False
+
+# 文件路径记录变量
+if 'transformer_training_src_path' not in st.session_state:
+    st.session_state.transformer_training_src_path = ''
+
+if 'transformer_training_tgt_path' not in st.session_state:
+    st.session_state.transformer_training_tgt_path = ''
+
+if 'transformer_eval_src_path' not in st.session_state:
+    st.session_state.transformer_eval_src_path = ''
+
+if 'transformer_eval_tgt_path' not in st.session_state:
+    st.session_state.transformer_eval_tgt_path = ''
+
+def training_src_uploaded():
+    st.session_state.transformer_training_src_uploaded = True
+
+def training_tgt_uploaded():
+    st.session_state.transformer_training_tgt_uploaded = True
+
+def eval_src_uploaded():
+    st.session_state.transformer_eval_src_uploaded = True
+
+def eval_tgt_uploaded():
+    st.session_state.transformer_eval_tgt_uploaded = True
+
 st.set_page_config(page_title=pagetitle, page_icon=":eyeglasses:")
 
 with st.sidebar:
-    tab_train, tab_eval = st.tabs(["模型训练", "模型预测"])
-    with tab_train:
-        sourceDataDir = st.text_input('**源语言数据路径：**', value=dataDir[0] + "," + dataDir[1], placeholder="Type dataset path...")
-        targetDataDir = st.text_input('**目标语言数据路径：**', value=dataDir[2] + "," + dataDir[3], placeholder="Type dataset path...")
-        epochs = st.number_input("**选择epochs大小:**", value=10, placeholder="Type a number...")
-        batch = st.number_input("**选择batch大小:**", value=8, placeholder="Type a number...")
-        word_vector_size = st.number_input("**选择word_vector_size大小:**", value=512, placeholder="Type a number...")
-        n_heads = st.number_input("**选择n_heads大小:**", value=8, placeholder="Type a number...")
-        optimizer = st.selectbox('**选择优化器:**', ('Adam', 'SGD', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
-        loss_func = st.selectbox('**选择损失函数:**',
-                                 ('multi_classification_cross_entropy_loss', 'nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
-                                 help='这里是一些建议')
-        save_model = st.checkbox('*Save the model*')
-        check_train = st.button(':sparkles: :rainbow[Start Train]')
-
-    with tab_eval:
-        st.header("模型预测")
-        # uploaded_file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg"])
-        input_text = st.text_input('**输入要预测的语句**', placeholder="Type text...")
-        check_eval = st.button(':sparkles: :rainbow[开始预测]')
+    st.subheader('当前超参数配置', divider='blue')
+    with st.container(border=True):
+        st.json(st.session_state.hyper_param_dict)
 
 st.title("Transformer")
+train_tab, prediction_tab = st.tabs(['机器翻译任务-模型训练', '机器翻译任务-模型预测'])
 
-if check_train:
-    start = True
-    dataDir = sourceDataDir.split(',') + targetDataDir.split(',')
-    model_save_path = "tmp/WMT18_model.pkl"
-    sentence_loader = SentenceLoader(word_vector_size=word_vector_size)
-    sentence_loader.load_sentences(dataDir[:2],  dataDir[2:])
+with train_tab:
+    with st.container(border=True):
+        st.write('**机器翻译数据集选择**')
+        # training src
+        uploaded_training_src_file = st.file_uploader('选择训练集-源语言文本文件', type='.txt',
+                                                      on_change=training_src_uploaded)
+        if st.session_state.transformer_training_src_uploaded and uploaded_training_src_file is not None:
+            with st.status('txt文件处理中...'):
+                st.write('读取txt文件中...')
+                file_path = 'res/translation/training_src.txt'
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+                stringio = StringIO(uploaded_training_src_file.getvalue().decode("utf-8"))
+                content = stringio.read()
+                with open(file_path, 'w', encoding='utf-8') as f:
+                    f.write(content)
+                st.session_state.transformer_training_src_path = file_path
+                st.write('txt文件处理完成✅')
+            st.session_state.transformer_training_src_uploaded = False
 
-    model = Transformer(batch=batch, sentence_len=sentence_loader.max_sentence_len,
-                        n_inputs=word_vector_size,
-                        n_heads=n_heads, vocab_len=len(sentence_loader.tgt_word2vec.wv.key_to_index),
-                        hidden_feedforward=2048)
+        # training tgt
+        uploaded_training_tgt_file = st.file_uploader('选择训练集-目标语言文本文件', type='.txt',
+                                                      on_change=training_tgt_uploaded)
+        if st.session_state.transformer_training_tgt_uploaded and uploaded_training_tgt_file is not None:
+            with st.status('txt文件处理中...'):
+                st.write('读取txt文件中...')
+                file_path = 'res/translation/training_tgt.txt'
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+                stringio = StringIO(uploaded_training_tgt_file.getvalue().decode("utf-8"))
+                content = stringio.read()
+                with open(file_path, 'w', encoding='utf-8') as f:
+                    f.write(content)
+                st.session_state.transformer_training_tgt_path = file_path
+                st.write('txt文件处理完成✅')
+            st.session_state.transformer_training_tgt_uploaded = False
 
-    if optimizer == 'Adam':
-        optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
-                         warmup_step=400)
-        
-    controller_component = Controller()
-    controller_component.config_hyper_parameters(lr=0.1,
-                                                 optimizer=optimizer,
-                                                 loss_func=loss_func,
-                                                 epochs=epochs,
-                                                 batch_size=batch)
-    controller_component.config_data_path('Transformer', data_paths=dataDir)
-    controller_component.config_model(model=model)
-    controller_component.prepare_trainer()
-    controller_component.train()
-    end = True
+        # eval src
+        uploaded_eval_src_file = st.file_uploader('选择测试集-源语言文本文件', type='.txt',
+                                                      on_change=eval_src_uploaded)
+        if st.session_state.transformer_eval_src_uploaded and uploaded_eval_src_file is not None:
+            with st.status('txt文件处理中...'):
+                st.write('读取txt文件中...')
+                file_path = 'res/translation/eval_src.txt'
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+                stringio = StringIO(uploaded_eval_src_file.getvalue().decode("utf-8"))
+                content = stringio.read()
+                with open(file_path, 'w', encoding='utf-8') as f:
+                    f.write(content)
+                st.session_state.transformer_eval_src_path = file_path
+                st.write('txt文件处理完成✅')
+            st.session_state.classification_eval_set_uploaded = False
 
-if check_eval:
-    out = predict(input_text, "res/simple_translation/simple_translation_5.sl",
-                  "tmp/translation_simple_5.pkl")
-    out = out.replace('[END]', '')
-    st.subheader("输出结果")
-    st.markdown(f'**{out}**')
+        # eval tgt
+        uploaded_eval_tgt_file = st.file_uploader('选择测试集-目标语言文本文件', type='.txt',
+                                                      on_change=eval_tgt_uploaded)
+        if st.session_state.transformer_eval_tgt_uploaded and uploaded_eval_tgt_file is not None:
+            with st.status('txt文件处理中...'):
+                st.write('读取txt文件中...')
+                file_path = 'res/translation/eval_tgt.txt'
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+                stringio = StringIO(uploaded_eval_tgt_file.getvalue().decode("utf-8"))
+                content = stringio.read()
+                with open(file_path, 'w', encoding='utf-8') as f:
+                    f.write(content)
+                st.session_state.transformer_eval_tgt_path = file_path
+                st.write('txt文件处理完成✅')
+            st.session_state.classification_eval_tgt_uploaded = False
 
+        if st.session_state.transformer_training_src_path != '' and \
+            st.session_state.transformer_training_tgt_path != '' and \
+            st.session_state.transformer_eval_src_path != '' and \
+            st.session_state.transformer_eval_tgt_path != '':
+            with st.status('数据集处理中...'):
+                st.write('数据集处理中...')
+                st.session_state.controller.config_data_path('Transformer',
+                                                             [st.session_state.transformer_training_src_path,
+                                                              st.session_state.transformer_training_tgt_path,
+                                                              st.session_state.transformer_eval_src_path,
+                                                              st.session_state.transformer_eval_tgt_path])
+                st.write('数据集处理完成✅')
+            st.write(f'最大句子长度为：{st.session_state.controller.sentence_loader.max_sentence_len}\n'
+                     f'单词数量：{len(st.session_state.controller.sentence_loader.tgt_word2vec.wv.key_to_index)}\n')
+
+        with st.expander('文本数据集展示'):
+            st.write('训练集-源语言文本：')
+            if st.session_state.transformer_training_src_path != '':
+                count = 3
+                content = ''
+                for line in open(st.session_state.transformer_training_src_path, 'r', encoding='utf-8'):
+                    if count > 0:
+                        content += f'{line}'
+                        count -= 1
+                content += '......'
+                st.code(content)
+            else:
+                st.write('> [请上传训练集-源语言文本]')
+
+            st.write('训练集-目标语言文本：')
+            if st.session_state.transformer_training_tgt_path != '':
+                count = 3
+                content = ''
+                for line in open(st.session_state.transformer_training_tgt_path, 'r', encoding='utf-8'):
+                    if count > 0:
+                        content += f'{line}'
+                        count -= 1
+                content += '......'
+                st.code(content)
+            else:
+                st.write('> [请上传训练集-目标语言文本]')
+
+            st.write('测试集-源语言文本：')
+            if st.session_state.transformer_eval_src_path != '':
+                count = 3
+                content = ''
+                for line in open(st.session_state.transformer_eval_src_path, 'r', encoding='utf-8'):
+                    if count > 0:
+                        content += f'{line}'
+                        count -= 1
+                content += '......'
+                st.code(content)
+            else:
+                st.write('> [请上传测试集-源语言文本]')
+
+            st.write('测试集-目标语言文本：')
+            if st.session_state.transformer_eval_tgt_path != '':
+                count = 3
+                content = ''
+                for line in open(st.session_state.transformer_eval_tgt_path, 'r', encoding='utf-8'):
+                    if count > 0:
+                        content += f'{line}'
+                        count -= 1
+                content += '......'
+                st.code(content)
+            else:
+                st.write('> [请上传测试集-目标语言文本]')
+
+    train = st.button('开始训练！', type='primary')
+    if train:
+        with st.status('训练前准备...'):
+            st.write('准备训练器')
+            st.session_state.controller.prepare_trainer()
+            st.write('准备训练器完成✅')
+        st.session_state.controller.train()
+
+        # optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
+                         # warmup_step=400)
+
+with prediction_tab:
+    input_text = st.text_input('**输入要预测的语句**', placeholder="Type text...")
+    predict_begin = st.button(':sparkles: :rainbow[开始预测]', type='primary')
+    if predict_begin:
+        if st.session_state.controller.sentence_loader is None:
+            st.error('请先配置数据集！', icon="🚨")
+        model = st.session_state.controller.model_config.get_model()
+        if len(model.sub_models)  == 1 and isinstance(model.sub_models['0'], Transformer):
+            out = predict(input_text, st.session_state.controller.sentence_loader, model.sub_models['0'])
+            out = out.replace('[END]', '')
+            st.subheader("输出结果")
+            st.markdown(f'**{out}**')
+        else:
+            st.error('已选模型不是Transformer类型，请重新配置模型', icon="🚨")

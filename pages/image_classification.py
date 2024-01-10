@@ -146,7 +146,7 @@ with prediction_tab:
             y_pred = st.session_state.controller.predict(img_tensor)
             predicted_type = st.session_state.controller.get_label_by_index(np.argmax(y_pred.data, axis=1)[0])
             st.write('图片处理完成✅')
-        col_pic, col_res, col_probability = st.columns(3)
+        col_pic, col_res= st.columns(2)
         with col_pic:
             con1 = st.container(border=True)
             with con1:
@@ -159,9 +159,7 @@ with prediction_tab:
             with con2:
                 st.header("预测结果")
                 st.markdown('**预测结果: {}**'.format(predicted_type))
-        with col_probability:
             # 显示概率
-            with st.container(border=True):
                 st.header('预测概率')
                 pro_dict = {}
                 for i in range(y_pred.shape[1]):
