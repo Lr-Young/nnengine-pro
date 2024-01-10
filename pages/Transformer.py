@@ -31,7 +31,7 @@ with st.sidebar:
         n_heads = st.number_input("**选择n_heads大小:**", value=8, placeholder="Type a number...")
         optimizer = st.selectbox('**选择优化器:**', ('Adam', 'SGD', 'AdaGrad', 'RMSprop', 'SGDMomentum'))
         loss_func = st.selectbox('**选择损失函数:**',
-                                 ('nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
+                                 ('multi_classification_cross_entropy_loss', 'nll_loss', 'mseLoss', 'maeLoss', 'crossEntropyLoss', 'huberLoss'),
                                  help='这里是一些建议')
         save_model = st.checkbox('*Save the model*')
         check_train = st.button(':sparkles: :rainbow[Start Train]')
@@ -67,8 +67,9 @@ if check_train:
                                                  epochs=epochs,
                                                  batch_size=batch)
     controller_component.config_path(data_paths=dataDir)
-    controller_component.config_model(model=model, save_path=model_save_path)
+    controller_component.config_model(model=model)
     controller_component.config_task("Transformer")
+    controller_component.prepare_trainer()
     controller_component.train()
     end = True
 

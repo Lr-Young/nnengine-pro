@@ -314,7 +314,7 @@ class TcGraph:
         return tensor internal repr id.
         '''
         tmap = self.tmap
-        assert type(t) == Tensor and "getTensor input only suppor Tensor."
+        # assert type(t) == Tensor and "getTensor input only suppor Tensor."
         if t not in tmap:
             #print('TcGraph: Warning: current tensor not managed.')
             return self.addTensor(t)

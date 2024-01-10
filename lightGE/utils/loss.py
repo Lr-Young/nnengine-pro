@@ -16,8 +16,7 @@ def crossEntropyLoss(pred: Tensor, target: Tensor) -> Tensor:
     #            Tensor(np.ones_like(pred.data)) - pred.log())
     # return (-target * pred.log()).sum(axes=None) / Tensor(np.array(pred.shape[0]), autograd=False)
     # pred加一个极小数防止除0
-    return ((-target * (pred + Tensor(np.array(1e-300), autograd=False)).log())
-            / Tensor(np.array(pred.shape[0]), autograd=False))
+    return -target * (pred + Tensor(np.array(1e-300), autograd=False)).log()
 
 
 def huberLoss(pred: Tensor, target: Tensor) -> Tensor:

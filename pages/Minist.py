@@ -51,7 +51,7 @@ with st.sidebar:
         st.header("模型预测")
         if st.session_state.model is None:
             st.subheader('当前未选择模型，使用默认MNIST()模型', divider='blue')
-            model = MNIST()
+            [model, opt, sche] = pickle.load(open('tmp/mnist.pkl', 'rb'))
             st.code(model.__repr__())
         else:
             st.subheader('当前模型', divider='blue')
@@ -73,7 +73,7 @@ if check_train:
                                                  epochs=epochs,
                                                  batch_size=batch)
     controller_component.config_path(data_paths=[dataDir])
-    controller_component.config_model(model=model, save_path=cache_path)
+    controller_component.config_model(model=model)
     controller_component.config_task("MNIST")
 
     controller_component.train()

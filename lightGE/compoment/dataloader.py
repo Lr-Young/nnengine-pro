@@ -36,6 +36,7 @@ class Dataset(object):
 
         self.x = np.array(x)
         self.x = self.x.transpose(0, 3, 1, 2) # (B, C, H, W)
+        self.x = self.x / 255. # 归一化
 
         y = np.array(y)
         y_vec = np.zeros((len(y), len(self.label_to_index)), dtype=np.float64)
