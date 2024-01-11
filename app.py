@@ -61,7 +61,7 @@ if __name__ == '__main__':
 
     with st.container(border=True):
         st.markdown('**下面是本框架的完整演示视频**')
-        train_demo = open('pages/videos/train_demo.mp4', 'rb')
+        train_demo = open('pages/videos/train_demo_raw.mp4', 'rb')
         video_bytes = train_demo.read()
         st.video(video_bytes)
 
