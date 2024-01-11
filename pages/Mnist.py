@@ -48,7 +48,7 @@ def choose_mnist_model():
     st.session_state.model_create_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 def choose_mnist_trained_model():
-    st.session_state.model = pickle.load(open('tmp/mnist.pkl', 'rb'))
+    st.session_state.model = pickle.load(open('tmp/mnist.model', 'rb'))
     st.session_state.controller.config_model(st.session_state.model)
     st.session_state.model_repr = st.session_state.model.__repr__()
     st.session_state.model_create_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -66,7 +66,7 @@ with train_tab:
     with st.expander("模型结构"):
         st.code(st.session_state.model_repr)
     st.button('选择 MNIST Demo 新模型', on_click=choose_mnist_model)
-    st.button('选择 MNIST Demo 已训练好的模型', on_click=choose_mnist_model)
+    st.button('选择 MNIST Demo 已训练好的模型', on_click=choose_mnist_trained_model)
     train = st.button('开始训练！', type='primary')
     if train:
         with st.status('训练前准备...'):
