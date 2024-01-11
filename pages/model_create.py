@@ -406,6 +406,4 @@ if st.session_state.model_repr != '':
         st.success(f'{st.session_state.model_create_time} 模型创建成功！', icon="✅")
         st.write("当前模型如下：")
         st.code(st.session_state.model_repr)
-        print(id(st.session_state.model.__class__))
-        print(id(lightGE.core.nn.LinearEndSequential))
         st.download_button('下载模型', data=pickle.dumps(st.session_state.model), file_name=f"{model_name}.model")
