@@ -59,7 +59,7 @@ with st.sidebar:
         st.json(st.session_state.hyper_param_dict)
 
 st.title("Mnist")
-st.session_state.controller.config_data_path('MNIST', data_paths=['./res/mnist/'])
+st.session_state.controller.config_data_path('miniMNIST', data_paths=['./res/mnist/'])
 train_tab, prediction_tab = st.tabs(['手写数字识别任务-模型训练', '手写数字识别任务-模型预测'])
 with train_tab:
     st.subheader('当前选择模型', divider='blue')

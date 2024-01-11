@@ -6,7 +6,7 @@ from lightGE.core.tensor import Tensor
 from lightGE.core.transformer import Transformer
 import streamlit as st
 from lightGE.compoment.trainer import Trainer
-from lightGE.compoment.dataloader import Dataset, ImageLoader, MnistDataset, SentenceLoader
+from lightGE.compoment.dataloader import Dataset, ImageLoader, MnistDataset, SentenceLoader, MiniMnistDataset
 import copy
 
 
@@ -51,6 +51,10 @@ class Controller:
             self.evaluate_dataset.load_image_dir(self.data_config.get_data_path()[1])
         elif self.task_config.get_task_type() == 'MNIST':
             mnist_dataset = MnistDataset()
+            mnist_dataset.load_data(self.data_config.get_data_path()[0])
+            self.train_dataset, self.evaluate_dataset = mnist_dataset.split(0.7)
+        elif self.task_config.get_task_type()== 'miniMNIST':
+            mnist_dataset = MiniMnistDataset()
             mnist_dataset.load_data(self.data_config.get_data_path()[0])
             self.train_dataset, self.evaluate_dataset = mnist_dataset.split(0.7)
         elif self.task_config.get_task_type() == 'Transformer':
