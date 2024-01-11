@@ -140,10 +140,10 @@ class Trainer(object):
             return Tensor(batch_x, autograd=False)
 
     def load_model(self, cache_name):
-        [self.m, self.opt, self.sche] = pickle.load(open(cache_name, 'rb'))
+        self.m = pickle.load(open(cache_name, 'rb'))
 
     def save_model(self, cache_name):
-        pickle.dump([self.m, self.opt, self.sche], open(cache_name, 'wb'))
+        pickle.dump(self.m, open(cache_name, 'wb'))
 
     def save_img(self):
         x = range(self.epochs)
