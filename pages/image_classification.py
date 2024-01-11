@@ -1,4 +1,5 @@
 import os
+import pickle
 import shutil
 import numpy as np
 import streamlit as st
@@ -131,7 +132,9 @@ with train_tab:
             st.write('准备训练器')
             st.session_state.controller.prepare_trainer()
             st.write('准备训练器完成✅')
-        st.session_state.controller.train()
+        if st.session_state.controller.train():
+            st.write('训练完成！✅')
+            st.download_button('下载模型', data=pickle.dumps(st.session_state.model), file_name=f"trained_model.model")
 
 with prediction_tab:
     uploaded_image_file = st.file_uploader('选择待预测的图片', type=["png", "jpg", "jpeg"], on_change=image_uploaded)
@@ -141,7 +144,6 @@ with prediction_tab:
             image = Image.open(uploaded_image_file)
             img_array = np.array([np.array(image) / 255.0])  # 添加额外的批处理维度
             img_array = img_array.transpose((0, 3, 1, 2))  # 改变维度顺序为 B C H W
-            print(img_array)
             img_tensor = Tensor(img_array)
             y_pred = st.session_state.controller.predict(img_tensor)
             predicted_type = st.session_state.controller.get_label_by_index(np.argmax(y_pred.data, axis=1)[0])

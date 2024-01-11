@@ -1,9 +1,12 @@
 import os
+import pickle
 from io import StringIO
 
 import streamlit as st
+
 from lightGE.core.transformer.transformer import Transformer, predict
 from lightGE.compoment.controller import Controller
+from lightGE.core.nn import *
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 check_eval = False
@@ -223,7 +226,9 @@ with train_tab:
             st.write('准备训练器')
             st.session_state.controller.prepare_trainer()
             st.write('准备训练器完成✅')
-        st.session_state.controller.train()
+        if st.session_state.controller.train():
+            st.write('训练完成！✅')
+            st.download_button('下载模型', data=pickle.dumps(st.session_state.model), file_name=f"trained_model.model")
 
         # optimizer = Adam(parameters=model.parameters(), beta=(0.9, 0.98), d_model=word_vector_size,
                          # warmup_step=400)

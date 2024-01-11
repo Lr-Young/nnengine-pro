@@ -61,6 +61,7 @@ class Trainer(object):
                 best_epoch = epoch_idx
 
         logging.info("Best epoch: {}, Best validation loss: {}".format(best_epoch, min_eval_loss))
+        st.write("Best epoch: {}, Best validation loss: {}".format(best_epoch, min_eval_loss))
 
         return min_eval_loss
 

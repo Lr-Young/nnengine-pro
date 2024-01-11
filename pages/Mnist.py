@@ -6,6 +6,7 @@ from PIL import Image
 
 from lightGE.compoment.controller import Controller
 from lightGE.core import Tensor, MNIST
+from lightGE.core.nn import *
 
 from datetime import datetime
 
@@ -72,7 +73,9 @@ with train_tab:
             st.write('准备训练器')
             st.session_state.controller.prepare_trainer()
             st.write('准备训练器完成✅')
-        st.session_state.controller.train()
+        if st.session_state.controller.train():
+            st.write('训练完成！✅')
+            st.download_button('下载模型', data=pickle.dumps(st.session_state.model), file_name=f"trained_model.model")
 
 with prediction_tab:
     image = None

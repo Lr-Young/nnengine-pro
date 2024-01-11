@@ -35,7 +35,7 @@ with st.container(border=True):
     flag2 = st.button(':bulb: 开始探索',key=2)
     if flag2:
         # TODO predict
-        switch_page("Mnist Train")
+        switch_page("Mnist")
 st.subheader('机器翻译:slot_machine:', divider='violet')
 st.image(task3_path, task3_caption)
 with st.container(border=True):
@@ -44,4 +44,4 @@ with st.container(border=True):
     flag3 = st.button(':bulb: 开始探索',key=3)
     if flag3:
         # TODO predict
-        switch_page("Transformer Train")
+        switch_page("Transformer")

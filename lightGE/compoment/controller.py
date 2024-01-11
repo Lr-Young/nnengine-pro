@@ -102,8 +102,9 @@ class Controller:
     def train(self):
         if self.trainer is None:
             st.write('trainer is not prepared!')
-            return
+            return False
         self.trainer.train()
+        return True
 
     def predict(self, x: Tensor):
         return self.model_config.get_model()(x)
