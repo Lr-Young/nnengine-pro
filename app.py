@@ -52,13 +52,21 @@ if __name__ == '__main__':
     st.header('3 视频演示:cinema:', divider='rainbow')
 
     with st.container(border=True):
-        st.markdown('**下面是本框架的基础训练演示**')
+        st.markdown('**下面是本框架的演示视频**')
         train_demo = open('pages/videos/train_demo.mp4','rb')
         video_bytes = train_demo.read()
         st.video(video_bytes)
 
+    st.header('4 完整视频演示:cinema:', divider='rainbow')
+
+    with st.container(border=True):
+        st.markdown('**下面是本框架的完整演示视频**')
+        train_demo = open('pages/videos/train_demo.mp4', 'rb')
+        video_bytes = train_demo.read()
+        st.video(video_bytes)
+
     # 帮助文档
-    st.header('4 帮助文档:pencil:', divider='rainbow')
+    st.header('5 帮助文档:pencil:', divider='rainbow')
     with st.container(border=True):
         st.write('帮助文档旨在帮助用户快速上手并充分利用我们框架的功能和特性。无论是针对初学者还是有经验的用户'
                  '，帮助文档都包含了详细的步骤说明、示例代码以及常见问题解答。')
