@@ -95,6 +95,7 @@ with train_tab:
                     os.remove(file_path)
                 stringio = StringIO(uploaded_training_src_file.getvalue().decode("utf-8"))
                 content = stringio.read()
+                content = content.replace('\r\n', '\n')
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(content)
                 st.session_state.transformer_training_src_path = file_path
@@ -112,6 +113,7 @@ with train_tab:
                     os.remove(file_path)
                 stringio = StringIO(uploaded_training_tgt_file.getvalue().decode("utf-8"))
                 content = stringio.read()
+                content = content.replace('\r\n', '\n')
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(content)
                 st.session_state.transformer_training_tgt_path = file_path
@@ -129,6 +131,7 @@ with train_tab:
                     os.remove(file_path)
                 stringio = StringIO(uploaded_eval_src_file.getvalue().decode("utf-8"))
                 content = stringio.read()
+                content = content.replace('\r\n', '\n')
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(content)
                 st.session_state.transformer_eval_src_path = file_path
@@ -146,6 +149,7 @@ with train_tab:
                     os.remove(file_path)
                 stringio = StringIO(uploaded_eval_tgt_file.getvalue().decode("utf-8"))
                 content = stringio.read()
+                content = content.replace('\r\n', '\n')
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(content)
                 st.session_state.transformer_eval_tgt_path = file_path
