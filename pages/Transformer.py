@@ -164,8 +164,8 @@ with train_tab:
                 st.write('数据集处理中...')
                 st.session_state.controller.config_data_path('Transformer',
                                                              [st.session_state.transformer_training_src_path,
-                                                              st.session_state.transformer_training_tgt_path,
                                                               st.session_state.transformer_eval_src_path,
+                                                              st.session_state.transformer_training_tgt_path,
                                                               st.session_state.transformer_eval_tgt_path])
                 st.write('数据集处理完成✅')
             st.write(f'最大句子长度为：{st.session_state.controller.sentence_loader.max_sentence_len}\n'

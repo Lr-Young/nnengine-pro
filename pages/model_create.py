@@ -96,11 +96,11 @@ name_dict = {
     },
     "Dropout": {
         "type": "模型类型",
-        "p": "丢弃率"
+        "p": "保留率"
     },
     "Dropout2d": {
         "type": "模型类型",
-        "p": "丢弃率"
+        "p": "保留率"
     },
     "MNIST": {
         "type": "模型类型",
@@ -125,7 +125,7 @@ name_dict = {
     "FeedForward": {
         "type": "模型类型",
         "n_inputs": "输入维度",
-        "ndrop_prob": "丢弃率"
+        "ndrop_prob": "保留率"
     },
     "PositionEmbedding": {
         "type": "模型类型",
@@ -139,7 +139,7 @@ name_dict = {
         "n_heads": "多头自注意力头数",
         "batch": "批处理大小",
         "hidden_feedforward": "feedforward中间隐藏层的个数",
-        "ndrop_prob": "丢弃率"
+        "ndrop_prob": "保留率"
     },
     "Encoder": {
         "type": "模型类型",
@@ -148,7 +148,7 @@ name_dict = {
         "n_heads": "多头自注意力头数",
         "batch": "批处理大小",
         "hidden_feedforward": "feedforward中间隐藏层的个数",
-        "ndrop_prob": "丢弃率",
+        "ndrop_prob": "保留率",
         "block_num": "block的个数"
     },
     "DecoderBlock": {
@@ -158,7 +158,7 @@ name_dict = {
         "n_heads": "多头自注意力头数",
         "batch": "批处理大小",
         "hidden_feedforward": "feedforward中间隐藏层的个数",
-        "ndrop_prob": "丢弃率"
+        "ndrop_prob": "保留率"
     },
     "Decoder": {
         "type": "模型类型",
@@ -167,7 +167,7 @@ name_dict = {
         "n_heads": "多头自注意力头数",
         "batch": "批处理大小",
         "hidden_feedforward": "feedforward中间隐藏层的个数",
-        "ndrop_prob": "丢弃率",
+        "ndrop_prob": "保留率",
         "block_num": "block的个数"
     },
     "Transformer": {
@@ -182,7 +182,7 @@ name_dict = {
 
         "hidden_feedforward": "feedforward中间隐藏层的个数",
         "vocab_len": "单词表的大小",
-        "ndrop_prob": "丢弃率"
+        "ndrop_prob": "保留率"
     },
 }
 

@@ -61,11 +61,11 @@
 
 ### Dropout
 
-- 参数1：p（float，default=0.5）    丢弃率
+- 参数1：p（float，default=0.5）    保留率
 
 ### Dropout2d
 
-- 参数1：p（float，default=0.5）    丢弃率
+- 参数1：p（float，default=0.5）    保留率
 
 ### MNIST
 
@@ -92,7 +92,7 @@
 
 - 参数1：n_inputs（int）    输入的维度
 - 参数2：hidden（int）    隐藏层的维度
-- ndrop_prob（float， default=1）    丢弃率
+- ndrop_prob（float， default=1）    保留率
 
 ### PositionalEmbedding
 
@@ -106,7 +106,7 @@
 - 参数3：n_inputs（int）    输入的维度
 - 参数4：n_heads（int）    多头注意力机制的头的个数
 - 参数5：hidden_feedforward（int）    feedforward中间隐藏层的个数
-- 参数6：ndrop_prob（float）    丢弃率
+- 参数6：ndrop_prob（float）    保留率
 
 ### Encoder
 
@@ -116,7 +116,7 @@
 - 参数3：n_inputs（int）    输入的维度
 - 参数4：n_heads（int）    多头注意力机制的头的个数
 - 参数5：hidden_feedforward（int）    feedforward中间隐藏层的个数
-- 参数6：ndrop_prob（float）    丢弃率
+- 参数6：ndrop_prob（float）    保留率
 
 ### DecoderBlock
 
@@ -125,7 +125,7 @@
 - 参数3：n_inputs（int）    输入的维度
 - 参数4：n_heads（int）    多头注意力机制的头的个数
 - 参数5：hidden_feedforward（int）    feedforward中间隐藏层的个数
-- 参数6：ndrop_prob（float）    丢弃率
+- 参数6：ndrop_prob（float）    保留率
 
 ### Decoder
 
@@ -135,7 +135,7 @@
 - 参数3：n_inputs（int）    输入的维度
 - 参数4：n_heads（int）    多头注意力机制的头的个数
 - 参数5：hidden_feedforward（int）    feedforward中间隐藏层的个数
-- 参数6：ndrop_prob（float）    丢弃率
+- 参数6：ndrop_prob（float）    保留率
 
 ### Transformer
 
@@ -147,4 +147,4 @@
 - 参数6：n_heads（int，default=2）    多头自注意力机制的头的个数
 - 参数7：hidden_feedforward（int，default=2048）    feedforward中间隐藏层的维度
 - 参数8：vocab_len（int，default=1000）    单词表的大小
-- 参数9：ndrop_prob（float）    丢弃率
+- 参数9：ndrop_prob（float）    保留率
