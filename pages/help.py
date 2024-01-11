@@ -7,7 +7,7 @@ st.set_page_config(page_title=title, page_icon=":eyeglasses:")
 if __name__ == '__main__':
     st.header('帮助文档:pencil:')
     st.subheader('1 总体架构',divider='rainbow')
-    st.image('https://typoraqlh.oss-cn-beijing.aliyuncs.com/qlh/typora/image-20231206092147180.png', 'Fig1 总体架构图')
+    st.image('./pages/images/architecture.png', caption='Fig1 总体架构图')
     st.markdown("""nnengine框架可分为前端、后端两部分，其中
 
 * **用户层** 指定系统面向的使用人员，分为普通用户和模型开发者。
