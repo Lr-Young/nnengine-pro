@@ -24,6 +24,27 @@ BUAA 2023 硕士高等软工课程设计
 
 
 
+## 项目运行
+
+* 启动streamlit前端
+
+  ```shell
+  pip install -r requirements.txt
+  streamlit run app.py
+  ```
+
+* 只进行transformer机器翻译任务训练
+
+  ```shell
+  python wmt18_translation.py
+  ```
+
+
+
+## Transformer 机器翻译任务
+
+<img src="https://typoraqlh.oss-cn-beijing.aliyuncs.com/qlh/typora/epoch-1000_2023-12-07%2019-48-06.278931.jpg" alt="epoch-1000_2023-12-07 19-48-06.278931" style="zoom:67%;" />
+
 ## gitlab协作
 
 ### 1. 暂存本地修改
