@@ -2,6 +2,8 @@
 
 BUAA 2023 硕士高等软工课程设计，项目网址：http://47.93.188.137:8501/
 
+上传了演示数据集压缩包，路径为`/res/演示数据集.zip`，里面包括了【演示视频】中展示的cifar数据集、训练好的cifar模型（trained_cifar.model）、训练好的mnist数据集（trained_mnist.model）、训练好的transformer模型（trained_transformer.model）、MNIST测试图片和机器翻译数据集
+
 ## 项目结构
 
 ```
